@@ -89,6 +89,7 @@ const (
 	ReportTypePayoutReconciliation ReportType = "payout_reconciliation"
 	ReportTypeCheckouts            ReportType = "checkouts"
 	ReportTypeSubscriptions        ReportType = "subscriptions"
+	ReportTypePaymentAttempts      ReportType = "payment_attempts"
 )
 
 // MarshalText encodes ReportType as its wire value, for use in query parameters.
@@ -128,6 +129,10 @@ const (
 	ReportFiltersNameSubscriptionStatus                ReportFiltersName = "subscription_status"
 	ReportFiltersNameSubscriptionCreatedAt             ReportFiltersName = "subscription_created_at"
 	ReportFiltersNameSubscriptionScheduledChangeAction ReportFiltersName = "subscription_scheduled_change_action"
+	ReportFiltersNamePaymentAttemptCreatedAt           ReportFiltersName = "payment_attempt_created_at"
+	ReportFiltersNameIsNpaIncluded                     ReportFiltersName = "is_npa_included"
+	ReportFiltersNameIsCustomerPresent                 ReportFiltersName = "is_customer_present"
+	ReportFiltersNameIsSuccessful                      ReportFiltersName = "is_successful"
 )
 
 // MarshalText encodes ReportFiltersName as its wire value, for use in query parameters.
@@ -635,6 +640,62 @@ type SubscriptionsReport struct {
 	Filters []SubscriptionsReportFilters `json:"filters,omitempty"`
 }
 
+// PaymentAttemptsReportType: Type of report to create..
+type PaymentAttemptsReportType string
+
+const PaymentAttemptsReportTypePaymentAttempts PaymentAttemptsReportType = "payment_attempts"
+
+// MarshalText encodes PaymentAttemptsReportType as its wire value, for use in query parameters.
+func (v PaymentAttemptsReportType) MarshalText() ([]byte, error) {
+	return []byte(v), nil
+}
+
+// UnmarshalText decodes PaymentAttemptsReportType from its wire value.
+func (v *PaymentAttemptsReportType) UnmarshalText(b []byte) error {
+	*v = PaymentAttemptsReportType(b)
+	return nil
+}
+
+// PaymentAttemptsReportFilterName: Field name to filter by..
+type PaymentAttemptsReportFilterName string
+
+const (
+	PaymentAttemptsReportFilterNamePaymentAttemptCreatedAt PaymentAttemptsReportFilterName = "payment_attempt_created_at"
+	PaymentAttemptsReportFilterNameCustomerCountryCode     PaymentAttemptsReportFilterName = "customer_country_code"
+	PaymentAttemptsReportFilterNameIsNpaIncluded           PaymentAttemptsReportFilterName = "is_npa_included"
+	PaymentAttemptsReportFilterNameIsCustomerPresent       PaymentAttemptsReportFilterName = "is_customer_present"
+	PaymentAttemptsReportFilterNameIsSuccessful            PaymentAttemptsReportFilterName = "is_successful"
+)
+
+// MarshalText encodes PaymentAttemptsReportFilterName as its wire value, for use in query parameters.
+func (v PaymentAttemptsReportFilterName) MarshalText() ([]byte, error) {
+	return []byte(v), nil
+}
+
+// UnmarshalText decodes PaymentAttemptsReportFilterName from its wire value.
+func (v *PaymentAttemptsReportFilterName) UnmarshalText(b []byte) error {
+	*v = PaymentAttemptsReportFilterName(b)
+	return nil
+}
+
+// PaymentAttemptsReportFilters: Filter criteria for this report. If no `gte` filter for `payment_attempt_created_at` is passed, reports are filtered to include payment attempts created in the last month. This means `payment_attempt_created_at` is greater than or equal to (`gte`) the same date and time one calendar month before the report was generated, so the window is between 28 and 31 days depending on the month. To filter by a specific date range, pass two `payment_attempt_created_at` filters with `gte` and `lt` operators.
+type PaymentAttemptsReportFilters struct {
+	// Name: Field name to filter by.
+	Name PaymentAttemptsReportFilterName `json:"name,omitempty"`
+	// Operator: Operator to use when filtering. Valid when filtering by `payment_attempt_created_at` (must be `gte` or `lt`), `null` otherwise.
+	Operator *FilterOperator `json:"operator,omitempty"`
+	// Value: Value to filter by. Check the allowed values descriptions for the `name` field to see valid values for a field.
+	Value any `json:"value,omitempty"`
+}
+
+// PaymentAttemptsReport: Entity when working with a payment attempts report.
+type PaymentAttemptsReport struct {
+	// Type: Type of report to create.
+	Type PaymentAttemptsReportType `json:"type,omitempty"`
+	// Filters: Filter criteria for this report. If no `gte` filter for `payment_attempt_created_at` is passed, reports are filtered to include payment attempts created in the last month. This means `payment_attempt_created_at` is greater than or equal to (`gte`) the same date and time one calendar month before the report was generated, so the window is between 28 and 31 days depending on the month. To filter by a specific date range, pass two `payment_attempt_created_at` filters with `gte` and `lt` operators.
+	Filters []PaymentAttemptsReportFilters `json:"filters,omitempty"`
+}
+
 type ReportCSV struct {
 	// URL: URL of the requested resource.
 	URL string `json:"url,omitempty"`
@@ -726,6 +787,12 @@ func NewCreateReportRequestSubscriptionsReport(r *SubscriptionsReport) *CreateRe
 	return &CreateReportRequest{SubscriptionsReport: r}
 }
 
+// NewCreateReportRequestPaymentAttemptsReport takes a PaymentAttemptsReport type
+// and creates a CreateReportRequest for use in a request.
+func NewCreateReportRequestPaymentAttemptsReport(r *PaymentAttemptsReport) *CreateReportRequest {
+	return &CreateReportRequest{PaymentAttemptsReport: r}
+}
+
 // CreateReportRequest represents a union request type of the following types:
 //   - `AdjustmentsReports`
 //   - `TransactionsReports`
@@ -735,6 +802,7 @@ func NewCreateReportRequestSubscriptionsReport(r *SubscriptionsReport) *CreateRe
 //   - `PayoutReconciliationReport`
 //   - `CheckoutsReport`
 //   - `SubscriptionsReport`
+//   - `PaymentAttemptsReport`
 //
 // The following constructor functions can be used to create a new instance of this type.
 //   - `NewCreateReportRequestAdjustmentsReports()`
@@ -745,6 +813,7 @@ func NewCreateReportRequestSubscriptionsReport(r *SubscriptionsReport) *CreateRe
 //   - `NewCreateReportRequestPayoutReconciliationReport()`
 //   - `NewCreateReportRequestCheckoutsReport()`
 //   - `NewCreateReportRequestSubscriptionsReport()`
+//   - `NewCreateReportRequestPaymentAttemptsReport()`
 //
 // Only one of the values can be set at a time, the first non-nil value will be used in the request.
 type CreateReportRequest struct {
@@ -756,6 +825,7 @@ type CreateReportRequest struct {
 	*PayoutReconciliationReport
 	*CheckoutsReport
 	*SubscriptionsReport
+	*PaymentAttemptsReport
 }
 
 // CreateReport performs the POST operation on a Reports resource.
@@ -799,6 +869,10 @@ func (u CreateReportRequest) MarshalJSON() ([]byte, error) {
 
 	if u.SubscriptionsReport != nil {
 		return json.Marshal(u.SubscriptionsReport)
+	}
+
+	if u.PaymentAttemptsReport != nil {
+		return json.Marshal(u.PaymentAttemptsReport)
 	}
 
 	return nil, nil

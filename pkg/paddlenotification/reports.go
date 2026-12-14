@@ -45,6 +45,7 @@ const (
 	ReportTypePayoutReconciliation ReportType = "payout_reconciliation"
 	ReportTypeCheckouts            ReportType = "checkouts"
 	ReportTypeSubscriptions        ReportType = "subscriptions"
+	ReportTypePaymentAttempts      ReportType = "payment_attempts"
 )
 
 // ReportFiltersName: Field name to filter by..
@@ -73,6 +74,10 @@ const (
 	ReportFiltersNameSubscriptionStatus                ReportFiltersName = "subscription_status"
 	ReportFiltersNameSubscriptionCreatedAt             ReportFiltersName = "subscription_created_at"
 	ReportFiltersNameSubscriptionScheduledChangeAction ReportFiltersName = "subscription_scheduled_change_action"
+	ReportFiltersNamePaymentAttemptCreatedAt           ReportFiltersName = "payment_attempt_created_at"
+	ReportFiltersNameIsNpaIncluded                     ReportFiltersName = "is_npa_included"
+	ReportFiltersNameIsCustomerPresent                 ReportFiltersName = "is_customer_present"
+	ReportFiltersNameIsSuccessful                      ReportFiltersName = "is_successful"
 )
 
 // FilterOperator: Operator to use when filtering. Valid when filtering by `updated_at`, `null` otherwise..
