@@ -39,6 +39,15 @@ const (
 	simulationRunEventReplay       stubPath = "testdata/simulation_run_event_replay.json"
 	account                        stubPath = "testdata/account.json"
 	apiRoot                        stubPath = "testdata/api_root.json"
+	balanceCurrency                stubPath = "testdata/balance_currency.json"
+	checkoutFeatures               stubPath = "testdata/checkout_features.json"
+	checkoutPaymentMethodSettings  stubPath = "testdata/checkout_payment_method_settings.json"
+	checkoutRecovery               stubPath = "testdata/checkout_recovery.json"
+	checkoutStylesOverlay          stubPath = "testdata/checkout_styles_overlay.json"
+	checkoutURL                    stubPath = "testdata/checkout_url.json"
+	currencyConversions            stubPath = "testdata/currency_conversions.json"
+	statementDescriptorSettings    stubPath = "testdata/statement_descriptor_settings.json"
+	taxSettings                    stubPath = "testdata/tax_settings.json"
 )
 
 //go:embed testdata

@@ -1,0 +1,10 @@
+{
+	"data": {
+		"discounts_enabled": true,
+		"audience_opt_in": "choice",
+		"saved_payment_methods_enabled": true
+	},
+	"meta": {
+		"request_id": "8f6e6c8e-6f2b-4b1c-9b2b-6f5e9e2b5e2b"
+	}
+}
