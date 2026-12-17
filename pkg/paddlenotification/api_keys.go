@@ -53,47 +53,106 @@ const (
 	APIKeyStatusRevoked APIKeyStatus = "revoked"
 )
 
-// APIKeyPermission: Permission assigned to this API key..
-type APIKeyPermission string
+// Permission: Permission that can be granted to an API key.
+type Permission string
 
 const (
-	APIKeyPermissionAddressRead                 APIKeyPermission = "address.read"
-	APIKeyPermissionAddressWrite                APIKeyPermission = "address.write"
-	APIKeyPermissionAdjustmentRead              APIKeyPermission = "adjustment.read"
-	APIKeyPermissionAdjustmentWrite             APIKeyPermission = "adjustment.write"
-	APIKeyPermissionBusinessRead                APIKeyPermission = "business.read"
-	APIKeyPermissionBusinessWrite               APIKeyPermission = "business.write"
-	APIKeyPermissionCheckoutDomainRead          APIKeyPermission = "checkout_domain.read"
-	APIKeyPermissionCheckoutDomainWrite         APIKeyPermission = "checkout_domain.write"
-	APIKeyPermissionClientTokenRead             APIKeyPermission = "client_token.read"
-	APIKeyPermissionClientTokenWrite            APIKeyPermission = "client_token.write"
-	APIKeyPermissionCustomerRead                APIKeyPermission = "customer.read"
-	APIKeyPermissionCustomerWrite               APIKeyPermission = "customer.write"
-	APIKeyPermissionCustomerAuthTokenWrite      APIKeyPermission = "customer_auth_token.write"
-	APIKeyPermissionCustomerPortalSessionWrite  APIKeyPermission = "customer_portal_session.write"
-	APIKeyPermissionDiscountRead                APIKeyPermission = "discount.read"
-	APIKeyPermissionDiscountWrite               APIKeyPermission = "discount.write"
-	APIKeyPermissionMetricsRead                 APIKeyPermission = "metrics.read"
-	APIKeyPermissionNotificationRead            APIKeyPermission = "notification.read"
-	APIKeyPermissionNotificationWrite           APIKeyPermission = "notification.write"
-	APIKeyPermissionNotificationSettingRead     APIKeyPermission = "notification_setting.read"
-	APIKeyPermissionNotificationSettingWrite    APIKeyPermission = "notification_setting.write"
-	APIKeyPermissionNotificationSimulationRead  APIKeyPermission = "notification_simulation.read"
-	APIKeyPermissionNotificationSimulationWrite APIKeyPermission = "notification_simulation.write"
-	APIKeyPermissionPaymentMethodRead           APIKeyPermission = "payment_method.read"
-	APIKeyPermissionPaymentMethodWrite          APIKeyPermission = "payment_method.write"
-	APIKeyPermissionPriceRead                   APIKeyPermission = "price.read"
-	APIKeyPermissionPriceWrite                  APIKeyPermission = "price.write"
-	APIKeyPermissionProductRead                 APIKeyPermission = "product.read"
-	APIKeyPermissionProductWrite                APIKeyPermission = "product.write"
-	APIKeyPermissionReportRead                  APIKeyPermission = "report.read"
-	APIKeyPermissionReportWrite                 APIKeyPermission = "report.write"
-	APIKeyPermissionSubscriptionRead            APIKeyPermission = "subscription.read"
-	APIKeyPermissionSubscriptionWrite           APIKeyPermission = "subscription.write"
-	APIKeyPermissionSubscriptionHistoryRead     APIKeyPermission = "subscription_history.read"
-	APIKeyPermissionTransactionRead             APIKeyPermission = "transaction.read"
-	APIKeyPermissionTransactionWrite            APIKeyPermission = "transaction.write"
-	APIKeyPermissionVerificationRead            APIKeyPermission = "verification.read"
+	PermissionAccountRead                 Permission = "account.read"
+	PermissionAccountWrite                Permission = "account.write"
+	PermissionAddressRead                 Permission = "address.read"
+	PermissionAddressWrite                Permission = "address.write"
+	PermissionAdjustmentRead              Permission = "adjustment.read"
+	PermissionAdjustmentWrite             Permission = "adjustment.write"
+	PermissionAPIKeyRead                  Permission = "api_key.read"
+	PermissionBalanceCurrencyRead         Permission = "balance_currency.read"
+	PermissionBalanceCurrencyWrite        Permission = "balance_currency.write"
+	PermissionBusinessRead                Permission = "business.read"
+	PermissionBusinessWrite               Permission = "business.write"
+	PermissionCheckoutDomainRead          Permission = "checkout_domain.read"
+	PermissionCheckoutDomainWrite         Permission = "checkout_domain.write"
+	PermissionCheckoutSettingsRead        Permission = "checkout_settings.read"
+	PermissionCheckoutSettingsWrite       Permission = "checkout_settings.write"
+	PermissionClientTokenRead             Permission = "client_token.read"
+	PermissionClientTokenWrite            Permission = "client_token.write"
+	PermissionCurrencyConversionRead      Permission = "currency_conversion.read"
+	PermissionCurrencyConversionWrite     Permission = "currency_conversion.write"
+	PermissionCustomerRead                Permission = "customer.read"
+	PermissionCustomerWrite               Permission = "customer.write"
+	PermissionCustomerAuthTokenWrite      Permission = "customer_auth_token.write"
+	PermissionCustomerPortalSessionWrite  Permission = "customer_portal_session.write"
+	PermissionDiscountRead                Permission = "discount.read"
+	PermissionDiscountWrite               Permission = "discount.write"
+	PermissionMetricsRead                 Permission = "metrics.read"
+	PermissionNotificationRead            Permission = "notification.read"
+	PermissionNotificationWrite           Permission = "notification.write"
+	PermissionNotificationSettingRead     Permission = "notification_setting.read"
+	PermissionNotificationSettingWrite    Permission = "notification_setting.write"
+	PermissionNotificationSimulationRead  Permission = "notification_simulation.read"
+	PermissionNotificationSimulationWrite Permission = "notification_simulation.write"
+	PermissionPaymentMethodRead           Permission = "payment_method.read"
+	PermissionPaymentMethodWrite          Permission = "payment_method.write"
+	PermissionPriceRead                   Permission = "price.read"
+	PermissionPriceWrite                  Permission = "price.write"
+	PermissionProductRead                 Permission = "product.read"
+	PermissionProductWrite                Permission = "product.write"
+	PermissionReportRead                  Permission = "report.read"
+	PermissionReportWrite                 Permission = "report.write"
+	PermissionStatementDescriptorRead     Permission = "statement_descriptor.read"
+	PermissionStatementDescriptorWrite    Permission = "statement_descriptor.write"
+	PermissionSubscriptionRead            Permission = "subscription.read"
+	PermissionSubscriptionWrite           Permission = "subscription.write"
+	PermissionSubscriptionHistoryRead     Permission = "subscription_history.read"
+	PermissionTaxSettingsRead             Permission = "tax_settings.read"
+	PermissionTaxSettingsWrite            Permission = "tax_settings.write"
+	PermissionTransactionRead             Permission = "transaction.read"
+	PermissionTransactionWrite            Permission = "transaction.write"
+	PermissionVerificationRead            Permission = "verification.read"
+)
+
+// APIKeyPermission is the former name of Permission.
+//
+// Deprecated: Use Permission.
+type APIKeyPermission = Permission
+
+// Deprecated: Use the Permission constants, such as PermissionAddressRead.
+const (
+	APIKeyPermissionAddressRead                 = PermissionAddressRead
+	APIKeyPermissionAddressWrite                = PermissionAddressWrite
+	APIKeyPermissionAdjustmentRead              = PermissionAdjustmentRead
+	APIKeyPermissionAdjustmentWrite             = PermissionAdjustmentWrite
+	APIKeyPermissionBusinessRead                = PermissionBusinessRead
+	APIKeyPermissionBusinessWrite               = PermissionBusinessWrite
+	APIKeyPermissionCheckoutDomainRead          = PermissionCheckoutDomainRead
+	APIKeyPermissionCheckoutDomainWrite         = PermissionCheckoutDomainWrite
+	APIKeyPermissionClientTokenRead             = PermissionClientTokenRead
+	APIKeyPermissionClientTokenWrite            = PermissionClientTokenWrite
+	APIKeyPermissionCustomerRead                = PermissionCustomerRead
+	APIKeyPermissionCustomerWrite               = PermissionCustomerWrite
+	APIKeyPermissionCustomerAuthTokenWrite      = PermissionCustomerAuthTokenWrite
+	APIKeyPermissionCustomerPortalSessionWrite  = PermissionCustomerPortalSessionWrite
+	APIKeyPermissionDiscountRead                = PermissionDiscountRead
+	APIKeyPermissionDiscountWrite               = PermissionDiscountWrite
+	APIKeyPermissionMetricsRead                 = PermissionMetricsRead
+	APIKeyPermissionNotificationRead            = PermissionNotificationRead
+	APIKeyPermissionNotificationWrite           = PermissionNotificationWrite
+	APIKeyPermissionNotificationSettingRead     = PermissionNotificationSettingRead
+	APIKeyPermissionNotificationSettingWrite    = PermissionNotificationSettingWrite
+	APIKeyPermissionNotificationSimulationRead  = PermissionNotificationSimulationRead
+	APIKeyPermissionNotificationSimulationWrite = PermissionNotificationSimulationWrite
+	APIKeyPermissionPaymentMethodRead           = PermissionPaymentMethodRead
+	APIKeyPermissionPaymentMethodWrite          = PermissionPaymentMethodWrite
+	APIKeyPermissionPriceRead                   = PermissionPriceRead
+	APIKeyPermissionPriceWrite                  = PermissionPriceWrite
+	APIKeyPermissionProductRead                 = PermissionProductRead
+	APIKeyPermissionProductWrite                = PermissionProductWrite
+	APIKeyPermissionReportRead                  = PermissionReportRead
+	APIKeyPermissionReportWrite                 = PermissionReportWrite
+	APIKeyPermissionSubscriptionRead            = PermissionSubscriptionRead
+	APIKeyPermissionSubscriptionWrite           = PermissionSubscriptionWrite
+	APIKeyPermissionSubscriptionHistoryRead     = PermissionSubscriptionHistoryRead
+	APIKeyPermissionTransactionRead             = PermissionTransactionRead
+	APIKeyPermissionTransactionWrite            = PermissionTransactionWrite
+	APIKeyPermissionVerificationRead            = PermissionVerificationRead
 )
 
 // APIKeyNotification: New or changed entity.
@@ -111,7 +170,7 @@ type APIKeyNotification struct {
 	// Status: Status of this API key.
 	Status APIKeyStatus `json:"status"`
 	// Permissions: Permission assigned to this API key.
-	Permissions []APIKeyPermission `json:"permissions"`
+	Permissions []Permission `json:"permissions"`
 	// ExposedAt: RFC 3339 datetime string of when this API key was first exposed. `null` if never exposed.
 	ExposedAt *string `json:"exposed_at"`
 	// ExpiresAt: RFC 3339 datetime string of when this API key expires.
