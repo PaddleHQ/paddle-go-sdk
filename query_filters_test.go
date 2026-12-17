@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	paddle "github.com/PaddleHQ/paddle-go-sdk/v6"
+
 	"github.com/stretchr/testify/require"
 )
 
@@ -60,6 +61,17 @@ func TestQueryFilters(t *testing.T) {
 				return err
 			},
 			want: "action=credit%2Crefund",
+		},
+		{
+			name: "transaction adjustments include",
+			call: func(ctx context.Context, c *paddle.SDK) error {
+				_, err := c.ListTransactions(ctx, &paddle.ListTransactionsRequest{
+					IncludeAdjustments:       true,
+					IncludeAdjustmentsTotals: true,
+				})
+				return err
+			},
+			want: "include=adjustments%2Cadjustments_totals",
 		},
 		{
 			name: "price billing cycle",
