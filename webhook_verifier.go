@@ -33,6 +33,12 @@ var (
 // More information can be found here: https://developer.paddle.com/webhooks/signature-verification.
 var signatureRegexp = regexp.MustCompile(`^ts=(\d+);h1=([a-f0-9]{64})$`)
 
+// paddleSignatureHeader is the header Paddle sends the webhook signature in.
+const paddleSignatureHeader = "Paddle-Signature"
+
+// maxWebhookBodySize caps how much of a webhook body is read.
+const maxWebhookBodySize = 2 << 20 // 2 MB
+
 // DefaultTimestampTolerance is how far the webhook timestamp may be from the current time before
 // the webhook is rejected as a replay.
 const DefaultTimestampTolerance = 5 * time.Second
@@ -75,58 +81,89 @@ func VerifierWithoutTimestampVerification() VerifierOption {
 
 // Verify verifies the signature and timestamp of a webhook request.
 func (wv *WebhookVerifier) Verify(req *http.Request) (bool, error) {
-	sig := strings.TrimSpace(req.Header.Get("Paddle-Signature"))
-	if sig == "" {
-		return false, ErrMissingSignature
+	sig, err := wv.parseSignature(req.Header.Get(paddleSignatureHeader))
+	if err != nil {
+		return false, err
 	}
 
-	matches := signatureRegexp.FindStringSubmatch(sig)
-	if len(matches) != 3 {
-		return false, ErrInvalidSignatureFormat
-	}
-
-	tsStr := matches[1]
-	h1 := matches[2]
-
-	if wv.timestampTolerance != nil {
-		tsInt, err := strconv.ParseInt(tsStr, 10, 64)
-		if err != nil {
-			return false, ErrInvalidSignatureFormat
-		}
-		now := time.Now().Unix()
-		if math.Abs(float64(now-tsInt)) > wv.timestampTolerance.Seconds() {
-			return false, ErrReplayAttack
-		}
-	}
-
-	const maxBodySize = 2 << 20 // 2 MB
-	req.Body = http.MaxBytesReader(nil, req.Body, maxBodySize)
+	req.Body = http.MaxBytesReader(nil, req.Body, maxWebhookBodySize)
 
 	body, err := io.ReadAll(req.Body)
 	if err != nil {
 		return false, err
 	}
+
 	req.Body = io.NopCloser(bytes.NewBuffer(body))
 
-	// Construct HMAC using ts:body format as per Paddle docs
-	mac := hmac.New(sha256.New, wv.secretKey)
-	mac.Write([]byte(tsStr))
-	mac.Write([]byte(":"))
-	mac.Write(body)
-	expectedMAC := mac.Sum(nil)
+	return wv.matches(sig, body), nil
+}
 
-	receivedMAC, err := hex.DecodeString(h1)
+// VerifySignature verifies a webhook body against its Paddle-Signature header value, checking the
+// signature and timestamp as Verify does. Use it when you have the raw body rather than an
+// *http.Request, such as in a serverless function or a queue consumer.
+// The body must be the exact bytes Paddle sent: decoding and re-encoding the JSON breaks the signature.
+func (wv *WebhookVerifier) VerifySignature(signatureHeader string, body []byte) (bool, error) {
+	sig, err := wv.parseSignature(signatureHeader)
 	if err != nil {
 		return false, err
 	}
 
-	return hmac.Equal(receivedMAC, expectedMAC), nil
+	return wv.matches(sig, body), nil
+}
+
+type parsedSignature struct {
+	ts  string
+	mac []byte
+}
+
+// parseSignature validates the header and the timestamp before the body is read, so a request with a
+// bad header is rejected without consuming its body.
+func (wv *WebhookVerifier) parseSignature(header string) (parsedSignature, error) {
+	header = strings.TrimSpace(header)
+	if header == "" {
+		return parsedSignature{}, ErrMissingSignature
+	}
+
+	matches := signatureRegexp.FindStringSubmatch(header)
+	if len(matches) != 3 {
+		return parsedSignature{}, ErrInvalidSignatureFormat
+	}
+
+	tsStr := matches[1]
+
+	if wv.timestampTolerance != nil {
+		tsInt, err := strconv.ParseInt(tsStr, 10, 64)
+		if err != nil {
+			return parsedSignature{}, ErrInvalidSignatureFormat
+		}
+
+		now := time.Now().Unix()
+		if math.Abs(float64(now-tsInt)) > wv.timestampTolerance.Seconds() {
+			return parsedSignature{}, ErrReplayAttack
+		}
+	}
+
+	mac, err := hex.DecodeString(matches[2])
+	if err != nil {
+		return parsedSignature{}, err
+	}
+
+	return parsedSignature{ts: tsStr, mac: mac}, nil
+}
+
+func (wv *WebhookVerifier) matches(sig parsedSignature, body []byte) bool {
+	// Construct HMAC using ts:body format as per Paddle docs
+	mac := hmac.New(sha256.New, wv.secretKey)
+	mac.Write([]byte(sig.ts))
+	mac.Write([]byte(":"))
+	mac.Write(body)
+
+	return hmac.Equal(sig.mac, mac.Sum(nil))
 }
 
 // Middleware returns a middleware that verifies the signature of a webhook request.
 func (wv *WebhookVerifier) Middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-
 		ok, err := wv.Verify(r)
 		if err != nil && (errors.Is(err, ErrMissingSignature) || errors.Is(err, ErrInvalidSignatureFormat) || errors.Is(err, ErrReplayAttack)) {
 			http.Error(w, err.Error(), http.StatusBadRequest)

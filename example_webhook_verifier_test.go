@@ -123,3 +123,30 @@ func ExampleWebhookVerifier_Middleware() {
 	fmt.Println(string(body), err)
 	// Output: {"success": true} <nil>
 }
+
+// Demonstrates how to verify a webhook body you already have, such as in a serverless function or a queue consumer.
+func ExampleWebhookVerifier_VerifySignature() {
+	// Create a WebhookVerifier with your secret key
+	// You should keep your secret outside the src, e.g. as an env variable
+	verifier := paddle.NewWebhookVerifier(exampleSecretKey)
+
+	// The raw body and the Paddle-Signature header value, exactly as Paddle sent them
+	// Some platforms lowercase header names (paddle-signature) or base64-encode the body: decode the body first
+	body := []byte(examplePayload)
+	signature := signWebhookForExample(exampleSecretKey, examplePayload, time.Now())
+
+	ok, err := verifier.VerifySignature(signature, body)
+	if err != nil {
+		// ErrMissingSignature, ErrInvalidSignatureFormat or ErrReplayAttack
+		fmt.Println(err)
+		return
+	}
+
+	if !ok {
+		fmt.Println("signature mismatch")
+		return
+	}
+
+	fmt.Println("verified")
+	// Output: verified
+}
