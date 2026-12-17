@@ -35,13 +35,17 @@ type SDK struct {
 	*VerificationsClient
 	*CountriesClient
 	*CurrenciesClient
+	*AccountClient
+	*APIRootClient
 }
 
 // newSDK creates a new SDK instance. This is auto-generated, modifications should be done in the generator.
 func newSDK(d Doer) *SDK {
 	return &SDK{
+		AccountClient:                &AccountClient{doer: d},
 		AddressesClient:              &AddressesClient{doer: d},
 		AdjustmentsClient:            &AdjustmentsClient{doer: d},
+		APIRootClient:                &APIRootClient{doer: d},
 		BusinessesClient:             &BusinessesClient{doer: d},
 		CheckoutDomainsClient:        &CheckoutDomainsClient{doer: d},
 		ClientTokensClient:           &ClientTokensClient{doer: d},

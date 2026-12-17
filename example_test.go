@@ -37,6 +37,8 @@ const (
 	metricsExploreEntities         stubPath = "testdata/metrics_explore_entities.json"
 	notificationReplay             stubPath = "testdata/notification_replay.json"
 	simulationRunEventReplay       stubPath = "testdata/simulation_run_event_replay.json"
+	account                        stubPath = "testdata/account.json"
+	apiRoot                        stubPath = "testdata/api_root.json"
 )
 
 //go:embed testdata
