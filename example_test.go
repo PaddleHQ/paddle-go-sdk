@@ -48,6 +48,11 @@ const (
 	currencyConversions            stubPath = "testdata/currency_conversions.json"
 	statementDescriptorSettings    stubPath = "testdata/statement_descriptor_settings.json"
 	taxSettings                    stubPath = "testdata/tax_settings.json"
+	apiKey                         stubPath = "testdata/api_key.json"
+	apiKeys                        stubPath = "testdata/api_keys.json"
+	apiKeyRotation                 stubPath = "testdata/api_key_rotation.json"
+	apiKeyRotations                stubPath = "testdata/api_key_rotations.json"
+	apiKeyRotationCreated          stubPath = "testdata/api_key_rotation_created.json"
 )
 
 //go:embed testdata
