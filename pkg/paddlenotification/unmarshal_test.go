@@ -105,6 +105,12 @@ func TestUnmarshal_EveryEventType(t *testing.T) {
 			n, err := paddlenotification.Unmarshal([]byte(fmt.Sprintf(`{"event_id":"evt_01hv9771tccgcm4y810d8zbceh","event_type":%q,"data":{}}`, c.eventType)))
 			require.NoError(t, err)
 			assert.Equal(t, reflect.TypeOf(c.want), reflect.TypeOf(n))
+
+			// paddle.HandleWebhook only accepts types that implement Event.
+			e, ok := n.(paddlenotification.Event)
+			require.True(t, ok)
+			assert.Equal(t, "evt_01hv9771tccgcm4y810d8zbceh", e.ID())
+			assert.Equal(t, c.eventType, e.Type())
 		})
 	}
 }

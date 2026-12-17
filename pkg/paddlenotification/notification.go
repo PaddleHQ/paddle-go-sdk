@@ -26,6 +26,25 @@ type GenericNotificationEvent struct {
 	NotificationID string `json:"notification_id,omitempty"`
 }
 
+// Event is implemented by the typed events Unmarshal returns, such as *SubscriptionCreated,
+// through the GenericNotificationEvent they embed.
+type Event interface {
+	ID() string
+	Type() EventTypeName
+}
+
+var _ Event = (*GenericNotificationEvent)(nil)
+
+// ID returns the event ID, prefixed with `evt_`.
+func (e *GenericNotificationEvent) ID() string {
+	return e.EventID
+}
+
+// Type returns the event type, such as `subscription.created`.
+func (e *GenericNotificationEvent) Type() EventTypeName {
+	return e.EventType
+}
+
 // Unmarshal decodes a webhook notification body into its typed event, such as *SubscriptionCreated.
 // Event types this package doesn't know return a *GenericNotificationEvent.
 // It doesn't verify the signature: verify the request first, for example with paddle.WebhookVerifier.
