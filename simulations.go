@@ -298,6 +298,8 @@ func (s *Simulation) UnmarshalJSON(data []byte) error {
 			t = &paddlenotification.APIKeyNotification{}
 		case "api_key_exposure":
 			t = &paddlenotification.APIKeyExposureNotification{}
+		case "api_key_rotation":
+			t = &paddlenotification.APIKeyRotationNotification{}
 		case "business":
 			t = &paddlenotification.BusinessNotification{}
 		case "client_token":

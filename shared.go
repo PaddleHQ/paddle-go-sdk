@@ -1863,6 +1863,8 @@ const (
 	EventTypeNameAPIKeyRevoked            EventTypeName = "api_key.revoked"
 	EventTypeNameAPIKeyUpdated            EventTypeName = "api_key.updated"
 	EventTypeNameAPIKeyExposureCreated    EventTypeName = "api_key_exposure.created"
+	EventTypeNameAPIKeyRotationCreated    EventTypeName = "api_key_rotation.created"
+	EventTypeNameAPIKeyRotationUpdated    EventTypeName = "api_key_rotation.updated"
 	EventTypeNameBusinessCreated          EventTypeName = "business.created"
 	EventTypeNameBusinessImported         EventTypeName = "business.imported"
 	EventTypeNameBusinessUpdated          EventTypeName = "business.updated"
@@ -1948,6 +1950,8 @@ const (
 	SimulationTypeNameAPIKeyRevoked            SimulationTypeName = "api_key.revoked"
 	SimulationTypeNameAPIKeyUpdated            SimulationTypeName = "api_key.updated"
 	SimulationTypeNameAPIKeyExposureCreated    SimulationTypeName = "api_key_exposure.created"
+	SimulationTypeNameAPIKeyRotationCreated    SimulationTypeName = "api_key_rotation.created"
+	SimulationTypeNameAPIKeyRotationUpdated    SimulationTypeName = "api_key_rotation.updated"
 	SimulationTypeNameBusinessCreated          SimulationTypeName = "business.created"
 	SimulationTypeNameBusinessImported         SimulationTypeName = "business.imported"
 	SimulationTypeNameBusinessUpdated          SimulationTypeName = "business.updated"
@@ -2112,6 +2116,8 @@ func (s *SimulationEvent) UnmarshalJSON(data []byte) error {
 			t = &paddlenotification.APIKeyNotification{}
 		case "api_key_exposure":
 			t = &paddlenotification.APIKeyExposureNotification{}
+		case "api_key_rotation":
+			t = &paddlenotification.APIKeyRotationNotification{}
 		case "business":
 			t = &paddlenotification.BusinessNotification{}
 		case "client_token":
