@@ -1,7 +1,6 @@
 package paddle_test
 
 import (
-	"encoding/json"
 	"fmt"
 	"io"
 	"io/ioutil"
@@ -25,12 +24,6 @@ func Example_webhookUnmarshal() {
 	// You should keep your secret outside the src, e.g. as an env variable
 	verifier := paddle.NewWebhookVerifier(exampleWebhookSecretKey)
 
-	// Webhook is a small definition of what we want to initially read before processing the entire payload
-	type Webhook struct {
-		EventID   string                           `json:"event_id"`
-		EventType paddlenotification.EventTypeName `json:"event_type"`
-	}
-
 	// We're utilising the Middleware verification method
 	handler := verifier.Middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// The webhook is verified at this point, we can safely process it
@@ -42,54 +35,28 @@ func Example_webhookUnmarshal() {
 			return
 		}
 
-		// Initially read only the event id and event type from the request
-		type Webhook struct {
-			EventID   string                           `json:"event_id"`
-			EventType paddlenotification.EventTypeName `json:"event_type"`
-		}
-
-		var webhook Webhook
-
-		if err := json.Unmarshal(rawBody, &webhook); err != nil {
-			http.Error(w, "Unable to read body", http.StatusBadRequest)
+		// Unmarshal returns the typed notification for the event type, such as *paddlenotification.PriceCreated
+		notification, err := paddlenotification.Unmarshal(rawBody)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
 
 		// Optionally check you've not processed this event_id before in your system
 
-		// Handle each notification based on the webhook.EventType
+		// Handle each notification by its type
 		// In this case we're going to return a string ID from the corresponding notification type
 		var entityID string
 
-		switch webhook.EventType {
-		case paddlenotification.EventTypeNameAddressCreated:
-			address := &paddlenotification.AddressCreated{}
-			if err := json.Unmarshal(rawBody, address); err != nil {
-				http.Error(w, err.Error(), http.StatusBadRequest)
-				return
-			}
-
-			// You can safely proceed with address as a paddlenotification.AddressCreated type
-			entityID = address.Data.ID
-		case paddlenotification.EventTypeNamePriceCreated:
-			price := &paddlenotification.PriceCreated{}
-			if err := json.Unmarshal(rawBody, price); err != nil {
-				http.Error(w, err.Error(), http.StatusBadRequest)
-				return
-			}
-
-			// You can safely proceed with address as a paddlenotification.PriceCreated type
-			entityID = price.Data.ID
-		default:
-			generic := &paddlenotification.GenericNotificationEvent{}
-			if err := json.Unmarshal(rawBody, generic); err != nil {
-				http.Error(w, err.Error(), http.StatusBadRequest)
-				return
-			}
-
-			// You can attempt to process this even though the event type was not recognised in the switch
+		switch n := notification.(type) {
+		case *paddlenotification.AddressCreated:
+			entityID = n.Data.ID
+		case *paddlenotification.PriceCreated:
+			entityID = n.Data.ID
+		case *paddlenotification.GenericNotificationEvent:
+			// Event types this SDK version doesn't know yet arrive as a GenericNotificationEvent
 			// In this case we'll simply respond with the event id
-			entityID = generic.EventID
+			entityID = n.EventID
 		}
 
 		// Respond as soon as possible with a 200 OK

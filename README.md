@@ -162,6 +162,22 @@ webhookVerifier := paddle.NewWebhookVerifier(os.Getenv("WEBHOOK_SECRET_KEY"))
 ok, err := webhookVerifier.Verify(req)
 ```
 
+Once verified, `paddlenotification.Unmarshal(body)` returns the typed event, such as `*paddlenotification.SubscriptionCreated`. Event types this SDK version doesn't know return a `*paddlenotification.GenericNotificationEvent`. `Unmarshal` doesn't verify the signature, so verify the request first.
+
+```go
+notification, err := paddlenotification.Unmarshal(body)
+if err != nil {
+    return err
+}
+
+switch n := notification.(type) {
+case *paddlenotification.SubscriptionCreated:
+    fmt.Println(n.Data.ID)
+case *paddlenotification.GenericNotificationEvent:
+    fmt.Println(n.EventType)
+}
+```
+
 Webhooks with a timestamp more than 5 seconds from the current time are rejected with `paddle.ErrReplayAttack`. Use `paddle.VerifierWithTimestampTolerance` to change the tolerance.
 
 ### Testable examples
