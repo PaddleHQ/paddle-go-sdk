@@ -1,0 +1,161 @@
+{
+	"data": {
+		"shared": {
+			"buttons": {
+				"focus_enabled": true,
+				"primary": {
+					"border_radius": "4px",
+					"border_width": "1px",
+					"font_size": "20px",
+					"height": "44px"
+				},
+				"secondary": {
+					"border_radius": "4px",
+					"border_width": "1px",
+					"font_size": "14px",
+					"height": "38px"
+				},
+				"width": "100%"
+			},
+			"globals": {
+				"font_family": "Lato, Helvetica Neue, HelveticaNeue, Helvetica, Arial, sans-serif",
+				"max_width": "643px",
+				"use_container_padding": true
+			},
+			"inputs": {
+				"border_radius": "4px",
+				"border_width": "1px",
+				"box_shadow": true,
+				"checkbox": {
+					"border_radius": "4px"
+				},
+				"font_size": "14px",
+				"height": "40px"
+			},
+			"labels": {
+				"font_size": "15px",
+				"font_weight": "normal",
+				"position": "left",
+				"visible": true
+			},
+			"links": {
+				"font_size": "12px"
+			},
+			"notifications": {
+				"container": {
+					"border_radius": "4px"
+				},
+				"text": {
+					"font_size": "12px"
+				}
+			}
+		},
+		"modes": {
+			"light": {
+				"buttons": {
+					"payment_method": {
+						"border_color": "#06C668"
+					},
+					"primary": {
+						"background_color": "#06C668",
+						"background_color_hover": "#05B25E",
+						"border_color": "#06C668",
+						"border_color_hover": "#06C668",
+						"color": "#FFFFFF",
+						"color_hover": "#FFFFFF"
+					},
+					"secondary": {
+						"background_color": "#FFFFFF",
+						"background_color_hover": "#FFFFFF",
+						"border_color": "#06C668",
+						"border_color_hover": "#05B25E",
+						"color": "#06C668",
+						"color_hover": "#05B25E"
+					}
+				},
+				"globals": {
+					"focus_border_color_active": "#0096FF",
+					"focus_box_shadow_color_active": "#C0E6FF"
+				},
+				"inputs": {
+					"background_color": "#FFFFFF",
+					"border_color": "#D2D4DE",
+					"checkbox": {
+						"background_color": "#FFFFFF"
+					},
+					"color": "#2B2A35",
+					"text": {
+						"placeholder_color": "#9393A8"
+					}
+				},
+				"labels": {
+					"color": "#2B2A35"
+				},
+				"links": {
+					"color": "#06C668",
+					"color_hover": "#06C668"
+				},
+				"notifications": {
+					"container": {
+						"background_color": "#FFFFFF",
+						"border_color": "#EBECF0"
+					}
+				}
+			},
+			"dark": {
+				"buttons": {
+					"payment_method": {
+						"border_color": "#3A3A46"
+					},
+					"primary": {
+						"background_color": "#06C668",
+						"background_color_hover": "#05B25E",
+						"border_color": "#06C668",
+						"border_color_hover": "#05B25E",
+						"color": "#FFFFFF",
+						"color_hover": "#FFFFFF"
+					},
+					"secondary": {
+						"background_color": "#1F1F27",
+						"background_color_hover": "#1F1F27",
+						"border_color": "#06C668",
+						"border_color_hover": "#05B25E",
+						"color": "#06C668",
+						"color_hover": "#05B25E"
+					}
+				},
+				"globals": {
+					"focus_border_color_active": "#258d84",
+					"focus_box_shadow_color_active": "#36cec2"
+				},
+				"inputs": {
+					"background_color": "#1F1F27",
+					"border_color": "#3A3A46",
+					"checkbox": {
+						"background_color": "#1F1F27"
+					},
+					"color": "#FFFFFF",
+					"text": {
+						"placeholder_color": "#9393A8"
+					}
+				},
+				"labels": {
+					"color": "#FFFFFF"
+				},
+				"links": {
+					"color": "#06C668",
+					"color_hover": "#06C668"
+				},
+				"notifications": {
+					"container": {
+						"background_color": "#1F1F27",
+						"border_color": "#3A3A46"
+					}
+				}
+			}
+		}
+	},
+	"meta": {
+		"request_id": "aeec8d8e-8db1-4278-a0f5-a17330fb783e"
+	}
+}

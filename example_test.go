@@ -53,6 +53,8 @@ const (
 	apiKeyRotation                 stubPath = "testdata/api_key_rotation.json"
 	apiKeyRotations                stubPath = "testdata/api_key_rotations.json"
 	apiKeyRotationCreated          stubPath = "testdata/api_key_rotation_created.json"
+	checkoutStyle                  stubPath = "testdata/checkout_style.json"
+	checkoutStyleUpdated           stubPath = "testdata/checkout_style_updated.json"
 )
 
 //go:embed testdata
