@@ -2,6 +2,8 @@
 
 package paddlenotification
 
+import "encoding/json"
+
 // NotificationEvent represents the common interface for all notification events.
 type NotificationEvent interface{}
 
@@ -22,4 +24,138 @@ type GenericNotificationEvent struct {
 	Data NotificationPayload `json:"data,omitempty"`
 	// NotificationID: Unique Paddle ID for this notification, prefixed with `ntf_`.
 	NotificationID string `json:"notification_id,omitempty"`
+}
+
+// Unmarshal decodes a webhook notification body into its typed event, such as *SubscriptionCreated.
+// Event types this package doesn't know return a *GenericNotificationEvent.
+// It doesn't verify the signature: verify the request first, for example with paddle.WebhookVerifier.
+func Unmarshal(data []byte) (NotificationEvent, error) {
+	e := &GenericNotificationEvent{}
+	if err := json.Unmarshal(data, e); err != nil {
+		return nil, err
+	}
+
+	var t NotificationEvent
+	switch e.EventType {
+	case "address.created":
+		t = &AddressCreated{}
+	case "address.imported":
+		t = &AddressImported{}
+	case "address.updated":
+		t = &AddressUpdated{}
+	case "adjustment.created":
+		t = &AdjustmentCreated{}
+	case "adjustment.updated":
+		t = &AdjustmentUpdated{}
+	case "api_key.created":
+		t = &APIKeyCreated{}
+	case "api_key.expired":
+		t = &APIKeyExpired{}
+	case "api_key.expiring":
+		t = &APIKeyExpiring{}
+	case "api_key_exposure.created":
+		t = &APIKeyExposureCreated{}
+	case "api_key.revoked":
+		t = &APIKeyRevoked{}
+	case "api_key.updated":
+		t = &APIKeyUpdated{}
+	case "business.created":
+		t = &BusinessCreated{}
+	case "business.imported":
+		t = &BusinessImported{}
+	case "business.updated":
+		t = &BusinessUpdated{}
+	case "client_token.created":
+		t = &ClientTokenCreated{}
+	case "client_token.revoked":
+		t = &ClientTokenRevoked{}
+	case "client_token.updated":
+		t = &ClientTokenUpdated{}
+	case "customer.created":
+		t = &CustomerCreated{}
+	case "customer.imported":
+		t = &CustomerImported{}
+	case "customer.updated":
+		t = &CustomerUpdated{}
+	case "discount.created":
+		t = &DiscountCreated{}
+	case "discount_group.created":
+		t = &DiscountGroupCreated{}
+	case "discount_group.updated":
+		t = &DiscountGroupUpdated{}
+	case "discount.imported":
+		t = &DiscountImported{}
+	case "discount.updated":
+		t = &DiscountUpdated{}
+	case "payment_method.deleted":
+		t = &PaymentMethodDeleted{}
+	case "payment_method.saved":
+		t = &PaymentMethodSaved{}
+	case "payout.created":
+		t = &PayoutCreated{}
+	case "payout.paid":
+		t = &PayoutPaid{}
+	case "price.created":
+		t = &PriceCreated{}
+	case "price.imported":
+		t = &PriceImported{}
+	case "price.updated":
+		t = &PriceUpdated{}
+	case "product.created":
+		t = &ProductCreated{}
+	case "product.imported":
+		t = &ProductImported{}
+	case "product.updated":
+		t = &ProductUpdated{}
+	case "report.created":
+		t = &ReportCreated{}
+	case "report.updated":
+		t = &ReportUpdated{}
+	case "subscription.activated":
+		t = &SubscriptionActivated{}
+	case "subscription.canceled":
+		t = &SubscriptionCanceled{}
+	case "subscription.created":
+		t = &SubscriptionCreated{}
+	case "subscription.imported":
+		t = &SubscriptionImported{}
+	case "subscription.past_due":
+		t = &SubscriptionPastDue{}
+	case "subscription.paused":
+		t = &SubscriptionPaused{}
+	case "subscription.resumed":
+		t = &SubscriptionResumed{}
+	case "subscription.trialing":
+		t = &SubscriptionTrialing{}
+	case "subscription.updated":
+		t = &SubscriptionUpdated{}
+	case "transaction.billed":
+		t = &TransactionBilled{}
+	case "transaction.canceled":
+		t = &TransactionCanceled{}
+	case "transaction.completed":
+		t = &TransactionCompleted{}
+	case "transaction.created":
+		t = &TransactionCreated{}
+	case "transaction.paid":
+		t = &TransactionPaid{}
+	case "transaction.past_due":
+		t = &TransactionPastDue{}
+	case "transaction.payment_failed":
+		t = &TransactionPaymentFailed{}
+	case "transaction.ready":
+		t = &TransactionReady{}
+	case "transaction.revised":
+		t = &TransactionRevised{}
+	case "transaction.updated":
+		t = &TransactionUpdated{}
+	default:
+		return e, nil
+	}
+
+	if err := json.Unmarshal(data, t); err != nil {
+		return nil, err
+	}
+
+	return t, nil
 }
