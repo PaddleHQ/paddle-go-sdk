@@ -101,6 +101,33 @@ func TestGetPaymentAttemptsReport(t *testing.T) {
 	assert.Equal(t, true, res.Filters[2].Value)
 }
 
+func TestCreateSubscriptionsReportFilterValues(t *testing.T) {
+	var body []byte
+
+	client := newReportsTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, http.MethodPost, r.Method)
+		assert.Equal(t, "/reports", r.URL.Path)
+		body, _ = io.ReadAll(r.Body)
+		_, _ = w.Write([]byte(`{"data":{"id":"rep_01","status":"pending","type":"subscriptions","filters":[]}}`))
+	})
+
+	_, err := client.CreateReport(context.Background(), paddle.NewCreateReportRequestSubscriptionsReport(&paddle.SubscriptionsReport{
+		Type: paddle.SubscriptionsReportTypeSubscriptions,
+		Filters: []paddle.SubscriptionsReportFilters{
+			{
+				Name:  paddle.SubscriptionsReportFilterNameSubscriptionStatus,
+				Value: []paddle.SubscriptionStatusFilter{paddle.SubscriptionStatusFilterActive, paddle.SubscriptionStatusFilterPastDue},
+			},
+			{
+				Name:  paddle.SubscriptionsReportFilterNameSubscriptionScheduledChangeAction,
+				Value: []paddle.SubscriptionScheduledChangeActionFilter{paddle.SubscriptionScheduledChangeActionFilterCancel, paddle.SubscriptionScheduledChangeActionFilterNone},
+			},
+		},
+	}))
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"type":"subscriptions","filters":[{"name":"subscription_status","value":["active","past_due"]},{"name":"subscription_scheduled_change_action","value":["cancel","none"]}]}`, string(body))
+}
+
 func TestListPaymentAttemptsReports(t *testing.T) {
 	client := newReportsTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "/reports", r.URL.Path)

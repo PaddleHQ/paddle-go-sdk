@@ -622,6 +622,49 @@ func (v *SubscriptionsReportFilterName) UnmarshalText(b []byte) error {
 	return nil
 }
 
+// SubscriptionStatusFilter: Subscription status to filter by.
+type SubscriptionStatusFilter string
+
+const (
+	SubscriptionStatusFilterActive   SubscriptionStatusFilter = "active"
+	SubscriptionStatusFilterCanceled SubscriptionStatusFilter = "canceled"
+	SubscriptionStatusFilterPastDue  SubscriptionStatusFilter = "past_due"
+	SubscriptionStatusFilterPaused   SubscriptionStatusFilter = "paused"
+	SubscriptionStatusFilterTrialing SubscriptionStatusFilter = "trialing"
+)
+
+// MarshalText encodes SubscriptionStatusFilter as its wire value, for use in query parameters.
+func (v SubscriptionStatusFilter) MarshalText() ([]byte, error) {
+	return []byte(v), nil
+}
+
+// UnmarshalText decodes SubscriptionStatusFilter from its wire value.
+func (v *SubscriptionStatusFilter) UnmarshalText(b []byte) error {
+	*v = SubscriptionStatusFilter(b)
+	return nil
+}
+
+// SubscriptionScheduledChangeActionFilter: Scheduled change action to filter by.
+type SubscriptionScheduledChangeActionFilter string
+
+const (
+	SubscriptionScheduledChangeActionFilterCancel SubscriptionScheduledChangeActionFilter = "cancel"
+	SubscriptionScheduledChangeActionFilterPause  SubscriptionScheduledChangeActionFilter = "pause"
+	SubscriptionScheduledChangeActionFilterResume SubscriptionScheduledChangeActionFilter = "resume"
+	SubscriptionScheduledChangeActionFilterNone   SubscriptionScheduledChangeActionFilter = "none"
+)
+
+// MarshalText encodes SubscriptionScheduledChangeActionFilter as its wire value, for use in query parameters.
+func (v SubscriptionScheduledChangeActionFilter) MarshalText() ([]byte, error) {
+	return []byte(v), nil
+}
+
+// UnmarshalText decodes SubscriptionScheduledChangeActionFilter from its wire value.
+func (v *SubscriptionScheduledChangeActionFilter) UnmarshalText(b []byte) error {
+	*v = SubscriptionScheduledChangeActionFilter(b)
+	return nil
+}
+
 // SubscriptionsReportFilters: Filter criteria for this report. Subscriptions reports have no default date range. If you don't pass a `subscription_created_at` filter, reports include all your subscriptions. To filter by a specific date range, pass two `subscription_created_at` filters with `gte` and `lt` operators.
 type SubscriptionsReportFilters struct {
 	// Name: Field name to filter by.
