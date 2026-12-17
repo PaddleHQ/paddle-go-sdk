@@ -1,0 +1,12 @@
+{
+	"data": {
+		"enabled": true,
+		"discount": {
+			"type": "percentage",
+			"amount": "10"
+		}
+	},
+	"meta": {
+		"request_id": "d1a2f3b4-5c6d-4e7f-8a9b-0c1d2e3f4a5b"
+	}
+}
