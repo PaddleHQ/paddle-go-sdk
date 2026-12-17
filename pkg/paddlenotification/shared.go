@@ -17,6 +17,8 @@ const (
 	EventTypeNameAPIKeyRevoked            EventTypeName = "api_key.revoked"
 	EventTypeNameAPIKeyUpdated            EventTypeName = "api_key.updated"
 	EventTypeNameAPIKeyExposureCreated    EventTypeName = "api_key_exposure.created"
+	EventTypeNameAPIKeyRotationCreated    EventTypeName = "api_key_rotation.created"
+	EventTypeNameAPIKeyRotationUpdated    EventTypeName = "api_key_rotation.updated"
 	EventTypeNameBusinessCreated          EventTypeName = "business.created"
 	EventTypeNameBusinessImported         EventTypeName = "business.imported"
 	EventTypeNameBusinessUpdated          EventTypeName = "business.updated"

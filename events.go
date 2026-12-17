@@ -90,6 +90,18 @@ type APIKeyExposureCreatedEvent struct {
 	Data paddlenotification.APIKeyExposureNotification `json:"data"`
 }
 
+// APIKeyRotationCreatedEvent represents an Event implementation for api_key_rotation.created event.
+type APIKeyRotationCreatedEvent struct {
+	GenericEvent
+	Data paddlenotification.APIKeyRotationNotification `json:"data"`
+}
+
+// APIKeyRotationUpdatedEvent represents an Event implementation for api_key_rotation.updated event.
+type APIKeyRotationUpdatedEvent struct {
+	GenericEvent
+	Data paddlenotification.APIKeyRotationNotification `json:"data"`
+}
+
 // BusinessCreatedEvent represents an Event implementation for business.created event.
 type BusinessCreatedEvent struct {
 	GenericEvent
@@ -391,6 +403,10 @@ func unmarshalEvent(data []byte) (Event, error) {
 		t = &APIKeyRevokedEvent{}
 	case "api_key_exposure.created":
 		t = &APIKeyExposureCreatedEvent{}
+	case "api_key_rotation.created":
+		t = &APIKeyRotationCreatedEvent{}
+	case "api_key_rotation.updated":
+		t = &APIKeyRotationUpdatedEvent{}
 	case "business.created":
 		t = &BusinessCreatedEvent{}
 	case "business.imported":

@@ -44,6 +44,20 @@ type APIKeyExposureCreated struct {
 	Data APIKeyExposureNotification `json:"data"`
 }
 
+// APIKeyRotationCreated represents the api_key_rotation.created event.
+// See https://developer.paddle.com/webhooks/overview for more information.
+type APIKeyRotationCreated struct {
+	GenericNotificationEvent
+	Data APIKeyRotationNotification `json:"data"`
+}
+
+// APIKeyRotationUpdated represents the api_key_rotation.updated event.
+// See https://developer.paddle.com/webhooks/overview for more information.
+type APIKeyRotationUpdated struct {
+	GenericNotificationEvent
+	Data APIKeyRotationNotification `json:"data"`
+}
+
 // APIKeyStatus: Status of this API key..
 type APIKeyStatus string
 
@@ -226,4 +240,35 @@ type APIKeyExposureNotification struct {
 	Description *string `json:"description"`
 	// CreatedAt: RFC 3339 datetime string of when this API key exposure was found. Set automatically by Paddle.
 	CreatedAt string `json:"created_at"`
+}
+
+// APIKeyRotationStatus: Status of this API key rotation.
+type APIKeyRotationStatus string
+
+const (
+	APIKeyRotationStatusPending   APIKeyRotationStatus = "pending"
+	APIKeyRotationStatusCompleted APIKeyRotationStatus = "completed"
+	APIKeyRotationStatusCanceled  APIKeyRotationStatus = "canceled"
+)
+
+// APIKeyRotationNotification: New or changed entity.
+type APIKeyRotationNotification struct {
+	NotificationPayload `json:"-"`
+
+	// ID: Unique Paddle ID for this API key rotation entity, prefixed with `apkrot_`.
+	ID string `json:"id"`
+	// APIKeyID: Unique Paddle ID for this API key entity, prefixed with `apikey_`.
+	APIKeyID string `json:"api_key_id"`
+	// Status: Status of this API key rotation.
+	Status APIKeyRotationStatus `json:"status"`
+	// GracePeriodSeconds: How long, in seconds, the old secret keeps working after the new secret is activated. The new secret is activated the first time it's used to authenticate a request. Set to `0` to stop the old secret working as soon as the new one is activated.
+	GracePeriodSeconds int `json:"grace_period_seconds"`
+	// NewKeyExpiresAt: RFC 3339 datetime string of when the API key should expire after this rotation. Applied when the new secret is activated. If omitted, the API key keeps its current expiry.
+	NewKeyExpiresAt *string `json:"new_key_expires_at"`
+	// ExpiresAt: RFC 3339 datetime string of when the old secret stops working. `null` until the new secret is activated.
+	ExpiresAt *string `json:"expires_at"`
+	// CreatedAt: RFC 3339 datetime string of when this entity was created. Set automatically by Paddle.
+	CreatedAt string `json:"created_at"`
+	// UpdatedAt: RFC 3339 datetime string of when this entity was updated. Set automatically by Paddle.
+	UpdatedAt string `json:"updated_at"`
 }

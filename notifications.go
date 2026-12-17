@@ -171,6 +171,10 @@ func (n *Notification) UnmarshalJSON(data []byte) error {
 		t = &paddlenotification.APIKeyRevoked{}
 	case "api_key_exposure.created":
 		t = &paddlenotification.APIKeyExposureCreated{}
+	case "api_key_rotation.created":
+		t = &paddlenotification.APIKeyRotationCreated{}
+	case "api_key_rotation.updated":
+		t = &paddlenotification.APIKeyRotationUpdated{}
 	case "business.created":
 		t = &paddlenotification.BusinessCreated{}
 	case "business.imported":
