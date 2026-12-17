@@ -145,6 +145,29 @@ func TestReportFilterValueUnmarshal(t *testing.T) {
 	}
 }
 
+func TestCreatePayoutReconciliationReportBalanceMovementType(t *testing.T) {
+	var body []byte
+
+	client := newReportsTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, http.MethodPost, r.Method)
+		assert.Equal(t, "/reports", r.URL.Path)
+		body, _ = io.ReadAll(r.Body)
+		_, _ = w.Write([]byte(`{"data":{"id":"rep_01","status":"pending","type":"payout_reconciliation","filters":[]}}`))
+	})
+
+	_, err := client.CreateReport(context.Background(), paddle.NewCreateReportRequestPayoutReconciliationReport(&paddle.PayoutReconciliationReport{
+		Type: paddle.PayoutReconciliationReportTypePayoutReconciliation,
+		Filters: []paddle.PayoutReconciliationReportFilters{
+			{
+				Name:  paddle.PayoutReconciliationReportFilterNameBalanceMovementType,
+				Value: []paddle.BalanceMovementType{paddle.BalanceMovementTypeRebate, paddle.BalanceMovementTypeSwiftFee, paddle.BalanceMovementTypeSale},
+			},
+		},
+	}))
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"type":"payout_reconciliation","filters":[{"name":"balance_movement_type","value":["rebate","swift_fee","sale"]}]}`, string(body))
+}
+
 func TestReportCreatedWebhookUnmarshal(t *testing.T) {
 	payload := []byte(`{
 		"event_id": "evt_01k9m2y0000000000000000000",

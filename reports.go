@@ -514,6 +514,32 @@ func (v *PayoutReconciliationReportFilterName) UnmarshalText(b []byte) error {
 	return nil
 }
 
+// BalanceMovementType: Type of balance movement to filter by.
+type BalanceMovementType string
+
+const (
+	BalanceMovementTypeRebate                   BalanceMovementType = "rebate"
+	BalanceMovementTypeSwiftFee                 BalanceMovementType = "swift_fee"
+	BalanceMovementTypeSale                     BalanceMovementType = "sale"
+	BalanceMovementTypeRefund                   BalanceMovementType = "refund"
+	BalanceMovementTypeChargebackWarning        BalanceMovementType = "chargeback_warning"
+	BalanceMovementTypeChargebackWarningReverse BalanceMovementType = "chargeback_warning_reverse"
+	BalanceMovementTypeChargeback               BalanceMovementType = "chargeback"
+	BalanceMovementTypeChargebackReverse        BalanceMovementType = "chargeback_reverse"
+	BalanceMovementTypeCredit                   BalanceMovementType = "credit"
+)
+
+// MarshalText encodes BalanceMovementType as its wire value, for use in query parameters.
+func (v BalanceMovementType) MarshalText() ([]byte, error) {
+	return []byte(v), nil
+}
+
+// UnmarshalText decodes BalanceMovementType from its wire value.
+func (v *BalanceMovementType) UnmarshalText(b []byte) error {
+	*v = BalanceMovementType(b)
+	return nil
+}
+
 // PayoutReconciliationReportFilters: Filter criteria for this report. If omitted when creating, reports are filtered to include data updated in the last 30 days. This means `transaction_updated_at` is greater than or equal to (`gte`) the date 30 days ago from the time the report was generated.
 type PayoutReconciliationReportFilters struct {
 	// Name: Field name to filter by.
