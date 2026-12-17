@@ -1822,7 +1822,7 @@ type BillingDetailsUpdate struct {
 	// AdditionalInformation: Notes or other information to include on this invoice. Appears on invoice documents.
 	AdditionalInformation *string `json:"additional_information,omitempty"`
 	// PaymentTerms: How long a customer has to pay this invoice once issued.
-	PaymentTerms Duration `json:"payment_terms,omitempty"`
+	PaymentTerms Duration `json:"payment_terms,omitzero"`
 }
 
 /*
