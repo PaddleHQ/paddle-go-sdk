@@ -2264,3 +2264,70 @@ func (v *OrderBy) UnmarshalText(b []byte) error {
 	*v = OrderBy(b)
 	return nil
 }
+
+// Permission: Permission that can be granted to an API key.
+type Permission string
+
+const (
+	PermissionAccountRead                 Permission = "account.read"
+	PermissionAccountWrite                Permission = "account.write"
+	PermissionAddressRead                 Permission = "address.read"
+	PermissionAddressWrite                Permission = "address.write"
+	PermissionAdjustmentRead              Permission = "adjustment.read"
+	PermissionAdjustmentWrite             Permission = "adjustment.write"
+	PermissionAPIKeyRead                  Permission = "api_key.read"
+	PermissionBalanceCurrencyRead         Permission = "balance_currency.read"
+	PermissionBalanceCurrencyWrite        Permission = "balance_currency.write"
+	PermissionBusinessRead                Permission = "business.read"
+	PermissionBusinessWrite               Permission = "business.write"
+	PermissionCheckoutDomainRead          Permission = "checkout_domain.read"
+	PermissionCheckoutDomainWrite         Permission = "checkout_domain.write"
+	PermissionCheckoutSettingsRead        Permission = "checkout_settings.read"
+	PermissionCheckoutSettingsWrite       Permission = "checkout_settings.write"
+	PermissionClientTokenRead             Permission = "client_token.read"
+	PermissionClientTokenWrite            Permission = "client_token.write"
+	PermissionCurrencyConversionRead      Permission = "currency_conversion.read"
+	PermissionCurrencyConversionWrite     Permission = "currency_conversion.write"
+	PermissionCustomerRead                Permission = "customer.read"
+	PermissionCustomerWrite               Permission = "customer.write"
+	PermissionCustomerAuthTokenWrite      Permission = "customer_auth_token.write"
+	PermissionCustomerPortalSessionWrite  Permission = "customer_portal_session.write"
+	PermissionDiscountRead                Permission = "discount.read"
+	PermissionDiscountWrite               Permission = "discount.write"
+	PermissionMetricsRead                 Permission = "metrics.read"
+	PermissionNotificationRead            Permission = "notification.read"
+	PermissionNotificationWrite           Permission = "notification.write"
+	PermissionNotificationSettingRead     Permission = "notification_setting.read"
+	PermissionNotificationSettingWrite    Permission = "notification_setting.write"
+	PermissionNotificationSimulationRead  Permission = "notification_simulation.read"
+	PermissionNotificationSimulationWrite Permission = "notification_simulation.write"
+	PermissionPaymentMethodRead           Permission = "payment_method.read"
+	PermissionPaymentMethodWrite          Permission = "payment_method.write"
+	PermissionPriceRead                   Permission = "price.read"
+	PermissionPriceWrite                  Permission = "price.write"
+	PermissionProductRead                 Permission = "product.read"
+	PermissionProductWrite                Permission = "product.write"
+	PermissionReportRead                  Permission = "report.read"
+	PermissionReportWrite                 Permission = "report.write"
+	PermissionStatementDescriptorRead     Permission = "statement_descriptor.read"
+	PermissionStatementDescriptorWrite    Permission = "statement_descriptor.write"
+	PermissionSubscriptionRead            Permission = "subscription.read"
+	PermissionSubscriptionWrite           Permission = "subscription.write"
+	PermissionSubscriptionHistoryRead     Permission = "subscription_history.read"
+	PermissionTaxSettingsRead             Permission = "tax_settings.read"
+	PermissionTaxSettingsWrite            Permission = "tax_settings.write"
+	PermissionTransactionRead             Permission = "transaction.read"
+	PermissionTransactionWrite            Permission = "transaction.write"
+	PermissionVerificationRead            Permission = "verification.read"
+)
+
+// MarshalText encodes Permission as its wire value, for use in query parameters.
+func (v Permission) MarshalText() ([]byte, error) {
+	return []byte(v), nil
+}
+
+// UnmarshalText decodes Permission from its wire value.
+func (v *Permission) UnmarshalText(b []byte) error {
+	*v = Permission(b)
+	return nil
+}
