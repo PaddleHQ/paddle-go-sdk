@@ -64,7 +64,7 @@ const (
 	EventTypeNameTransactionUpdated       EventTypeName = "transaction.updated"
 )
 
-// CountryCode: Supported two-letter ISO 3166-1 alpha-2 country code for this address..
+// CountryCode: Two-letter code for a country. Typically an ISO 3166-1 alpha-2 code, though Paddle uses a small number of codes that ISO doesn't currently assign. Includes codes for countries that Paddle doesn't support sales to.
 type CountryCode string
 
 const (
@@ -297,6 +297,29 @@ const (
 	CountryCodeYT CountryCode = "YT"
 	CountryCodeZA CountryCode = "ZA"
 	CountryCodeZM CountryCode = "ZM"
+	CountryCodeAF CountryCode = "AF"
+	CountryCodeAQ CountryCode = "AQ"
+	CountryCodeAN CountryCode = "AN"
+	CountryCodeBY CountryCode = "BY"
+	CountryCodeCD CountryCode = "CD"
+	CountryCodeCF CountryCode = "CF"
+	CountryCodeCU CountryCode = "CU"
+	CountryCodeCS CountryCode = "CS"
+	CountryCodeHT CountryCode = "HT"
+	CountryCodeIR CountryCode = "IR"
+	CountryCodeKP CountryCode = "KP"
+	CountryCodeLY CountryCode = "LY"
+	CountryCodeML CountryCode = "ML"
+	CountryCodeMM CountryCode = "MM"
+	CountryCodeNI CountryCode = "NI"
+	CountryCodeRU CountryCode = "RU"
+	CountryCodeSO CountryCode = "SO"
+	CountryCodeSS CountryCode = "SS"
+	CountryCodeSD CountryCode = "SD"
+	CountryCodeSY CountryCode = "SY"
+	CountryCodeVE CountryCode = "VE"
+	CountryCodeYE CountryCode = "YE"
+	CountryCodeZW CountryCode = "ZW"
 )
 
 // CustomData: Your own structured key-value data.

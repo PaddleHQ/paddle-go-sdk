@@ -51,6 +51,13 @@ var ErrInvalidClientToken = &paddleerr.Error{
 	Type: paddleerr.ErrorTypeRequestError,
 }
 
+// ErrInvalidAccessToken represents a `invalid_access_token` error.
+// See https://developer.paddle.com/errors/shared/invalid_access_token for more information.
+var ErrInvalidAccessToken = &paddleerr.Error{
+	Code: "invalid_access_token",
+	Type: paddleerr.ErrorTypeRequestError,
+}
+
 // ErrPaddleBillingNotEnabled represents a `paddle_billing_not_enabled` error.
 // See https://developer.paddle.com/errors/shared/paddle_billing_not_enabled for more information.
 var ErrPaddleBillingNotEnabled = &paddleerr.Error{
@@ -418,7 +425,7 @@ type MoneyOptionalCurrency struct {
 	CurrencyCode *CurrencyCode `json:"currency_code,omitempty"`
 }
 
-// CountryCode: Two-letter ISO 3166-1 alpha-2 country code..
+// CountryCode: Two-letter code for a country. Typically an ISO 3166-1 alpha-2 code, though Paddle uses a small number of codes that ISO doesn't currently assign. Includes codes for countries that Paddle doesn't support sales to.
 type CountryCode string
 
 const (
@@ -651,6 +658,29 @@ const (
 	CountryCodeYT CountryCode = "YT"
 	CountryCodeZA CountryCode = "ZA"
 	CountryCodeZM CountryCode = "ZM"
+	CountryCodeAF CountryCode = "AF"
+	CountryCodeAQ CountryCode = "AQ"
+	CountryCodeAN CountryCode = "AN"
+	CountryCodeBY CountryCode = "BY"
+	CountryCodeCD CountryCode = "CD"
+	CountryCodeCF CountryCode = "CF"
+	CountryCodeCU CountryCode = "CU"
+	CountryCodeCS CountryCode = "CS"
+	CountryCodeHT CountryCode = "HT"
+	CountryCodeIR CountryCode = "IR"
+	CountryCodeKP CountryCode = "KP"
+	CountryCodeLY CountryCode = "LY"
+	CountryCodeML CountryCode = "ML"
+	CountryCodeMM CountryCode = "MM"
+	CountryCodeNI CountryCode = "NI"
+	CountryCodeRU CountryCode = "RU"
+	CountryCodeSO CountryCode = "SO"
+	CountryCodeSS CountryCode = "SS"
+	CountryCodeSD CountryCode = "SD"
+	CountryCodeSY CountryCode = "SY"
+	CountryCodeVE CountryCode = "VE"
+	CountryCodeYE CountryCode = "YE"
+	CountryCodeZW CountryCode = "ZW"
 )
 
 // MarshalText encodes CountryCode as its wire value, for use in query parameters.
@@ -1071,6 +1101,7 @@ const (
 	ErrorCodeInvalidPaymentDetails        ErrorCode = "invalid_payment_details"
 	ErrorCodeIssuerUnavailable            ErrorCode = "issuer_unavailable"
 	ErrorCodeNotEnoughBalance             ErrorCode = "not_enough_balance"
+	ErrorCodePaymentAttemptExpired        ErrorCode = "payment_attempt_expired"
 	ErrorCodePreferredNetworkNotSupported ErrorCode = "preferred_network_not_supported"
 	ErrorCodePrepaidCardNotSupported      ErrorCode = "prepaid_card_not_supported"
 	ErrorCodePspError                     ErrorCode = "psp_error"

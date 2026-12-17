@@ -315,6 +315,7 @@ const (
 	ErrorCodeInvalidPaymentDetails        ErrorCode = "invalid_payment_details"
 	ErrorCodeIssuerUnavailable            ErrorCode = "issuer_unavailable"
 	ErrorCodeNotEnoughBalance             ErrorCode = "not_enough_balance"
+	ErrorCodePaymentAttemptExpired        ErrorCode = "payment_attempt_expired"
 	ErrorCodePreferredNetworkNotSupported ErrorCode = "preferred_network_not_supported"
 	ErrorCodePrepaidCardNotSupported      ErrorCode = "prepaid_card_not_supported"
 	ErrorCodePspError                     ErrorCode = "psp_error"
