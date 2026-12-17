@@ -1008,9 +1008,9 @@ type ListTransactionsRequest struct {
 	// If set to true, will be included on the response.
 	IncludeAddress bool `in:"paddle_include=address" json:"-"`
 
-	// IncludeAdjustments allows requesting the adjustment sub-resource as part of this request.
+	// IncludeAdjustments allows requesting the adjustments sub-resource as part of this request.
 	// If set to true, will be included on the response.
-	IncludeAdjustments bool `in:"paddle_include=adjustment" json:"-"`
+	IncludeAdjustments bool `in:"paddle_include=adjustments" json:"-"`
 
 	// IncludeAdjustmentsTotals allows requesting the adjustments_totals sub-resource as part of this request.
 	// If set to true, will be included on the response.
@@ -1136,9 +1136,9 @@ type CreateTransactionRequest struct {
 	// If set to true, will be included on the response.
 	IncludeAddress bool `in:"paddle_include=address" json:"-"`
 
-	// IncludeAdjustments allows requesting the adjustment sub-resource as part of this request.
+	// IncludeAdjustments allows requesting the adjustments sub-resource as part of this request.
 	// If set to true, will be included on the response.
-	IncludeAdjustments bool `in:"paddle_include=adjustment" json:"-"`
+	IncludeAdjustments bool `in:"paddle_include=adjustments" json:"-"`
 
 	// IncludeAdjustmentsTotals allows requesting the adjustments_totals sub-resource as part of this request.
 	// If set to true, will be included on the response.
@@ -1253,9 +1253,9 @@ type GetTransactionRequest struct {
 	// If set to true, will be included on the response.
 	IncludeAddress bool `in:"paddle_include=address" json:"-"`
 
-	// IncludeAdjustments allows requesting the adjustment sub-resource as part of this request.
+	// IncludeAdjustments allows requesting the adjustments sub-resource as part of this request.
 	// If set to true, will be included on the response.
-	IncludeAdjustments bool `in:"paddle_include=adjustment" json:"-"`
+	IncludeAdjustments bool `in:"paddle_include=adjustments" json:"-"`
 
 	// IncludeAdjustmentsTotals allows requesting the adjustments_totals sub-resource as part of this request.
 	// If set to true, will be included on the response.
@@ -1380,9 +1380,9 @@ type UpdateTransactionRequest struct {
 	// If set to true, will be included on the response.
 	IncludeAddress bool `in:"paddle_include=address" json:"-"`
 
-	// IncludeAdjustments allows requesting the adjustment sub-resource as part of this request.
+	// IncludeAdjustments allows requesting the adjustments sub-resource as part of this request.
 	// If set to true, will be included on the response.
-	IncludeAdjustments bool `in:"paddle_include=adjustment" json:"-"`
+	IncludeAdjustments bool `in:"paddle_include=adjustments" json:"-"`
 
 	// IncludeAdjustmentsTotals allows requesting the adjustments_totals sub-resource as part of this request.
 	// If set to true, will be included on the response.
