@@ -162,6 +162,12 @@ webhookVerifier := paddle.NewWebhookVerifier(os.Getenv("WEBHOOK_SECRET_KEY"))
 ok, err := webhookVerifier.Verify(req)
 ```
 
+If you already have the raw body, such as in a serverless function or a queue consumer, pass it with the `Paddle-Signature` header value to `VerifySignature`. The body must be the exact bytes Paddle sent.
+
+```go
+ok, err := webhookVerifier.VerifySignature(signatureHeader, body)
+```
+
 Once verified, `paddlenotification.Unmarshal(body)` returns the typed event, such as `*paddlenotification.SubscriptionCreated`. Event types this SDK version doesn't know return a `*paddlenotification.GenericNotificationEvent`. `Unmarshal` doesn't verify the signature, so verify the request first.
 
 ```go

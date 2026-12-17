@@ -219,3 +219,131 @@ func TestVerifier_Middleware(t *testing.T) {
 		})
 	}
 }
+
+func TestVerifier_VerifySignature(t *testing.T) {
+	now := time.Now()
+	valid := signWebhookForExample(testSecretKey, testPayload, now)
+
+	cases := []struct {
+		name string
+
+		body      string
+		signature string
+		opts      []paddle.VerifierOption
+
+		expectedResult bool
+		expectedError  error
+	}{
+		{
+			name:           "valid signature",
+			body:           testPayload,
+			signature:      valid,
+			expectedResult: true,
+		},
+		{
+			name:           "valid signature with surrounding whitespace",
+			body:           testPayload,
+			signature:      "  " + valid + "\n",
+			expectedResult: true,
+		},
+		{
+			name:      "tampered body",
+			body:      strings.Replace(testPayload, `"amount":"1000"`, `"amount":"1"`, 1),
+			signature: valid,
+		},
+		{
+			name:      "signed with another secret",
+			body:      testPayload,
+			signature: signWebhookForExample("another-secret", testPayload, now),
+		},
+		{
+			name:          "missing header",
+			body:          testPayload,
+			expectedError: paddle.ErrMissingSignature,
+		},
+		{
+			name:          "malformed header",
+			body:          testPayload,
+			signature:     `ts=x;h1=y`,
+			expectedError: paddle.ErrInvalidSignatureFormat,
+		},
+		{
+			name:          "header without timestamp",
+			body:          testPayload,
+			signature:     valid[strings.Index(valid, ";")+1:],
+			expectedError: paddle.ErrInvalidSignatureFormat,
+		},
+		{
+			name:          "timestamp too old",
+			body:          testPayload,
+			signature:     testSignature,
+			expectedError: paddle.ErrReplayAttack,
+		},
+		{
+			name:          "timestamp in the future",
+			body:          testPayload,
+			signature:     signWebhookForExample(testSecretKey, testPayload, now.Add(time.Minute)),
+			expectedError: paddle.ErrReplayAttack,
+		},
+		{
+			name:           "timestamp within custom tolerance",
+			body:           testPayload,
+			signature:      signWebhookForExample(testSecretKey, testPayload, now.Add(-time.Minute)),
+			opts:           []paddle.VerifierOption{paddle.VerifierWithTimestampTolerance(2 * time.Minute)},
+			expectedResult: true,
+		},
+		{
+			name:          "timestamp outside custom tolerance",
+			body:          testPayload,
+			signature:     signWebhookForExample(testSecretKey, testPayload, now.Add(-time.Minute)),
+			opts:          []paddle.VerifierOption{paddle.VerifierWithTimestampTolerance(30 * time.Second)},
+			expectedError: paddle.ErrReplayAttack,
+		},
+		{
+			name:           "timestamp check disabled",
+			body:           testPayload,
+			signature:      testSignature,
+			opts:           []paddle.VerifierOption{paddle.VerifierWithoutTimestampVerification()},
+			expectedResult: true,
+		},
+	}
+
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			ok, err := paddle.NewWebhookVerifier(testSecretKey, c.opts...).VerifySignature(c.signature, []byte(c.body))
+
+			assert.Equal(t, c.expectedResult, ok)
+
+			if c.expectedError == nil {
+				assert.NoError(t, err)
+			} else {
+				assert.ErrorIs(t, err, c.expectedError)
+			}
+		})
+	}
+}
+
+// A request with a bad header is rejected before its body is read, as it was before VerifySignature existed.
+func TestVerifier_Verify_RejectsHeaderBeforeReadingBody(t *testing.T) {
+	body := &countingReader{r: strings.NewReader(testPayload)}
+	req := httptest.NewRequest(http.MethodPost, "/", body)
+	req.Header.Set("Paddle-Signature", testSignature)
+
+	ok, err := paddle.NewWebhookVerifier(testSecretKey).Verify(req)
+
+	assert.False(t, ok)
+	require.ErrorIs(t, err, paddle.ErrReplayAttack)
+	assert.Zero(t, body.n)
+}
+
+type countingReader struct {
+	r io.Reader
+	n int
+}
+
+func (c *countingReader) Read(p []byte) (int, error) {
+	n, err := c.r.Read(p)
+	c.n += n
+
+	return n, err
+}
