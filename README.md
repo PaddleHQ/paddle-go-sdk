@@ -186,6 +186,114 @@ case *paddlenotification.GenericNotificationEvent:
 
 Webhooks with a timestamp more than 5 seconds from the current time are rejected with `paddle.ErrReplayAttack`. Use `paddle.VerifierWithTimestampTolerance` to change the tolerance.
 
+### Webhook router
+
+`paddle.WebhookRouter` verifies each webhook, decodes it with `paddlenotification.Unmarshal` and calls the handler registered for its event type. Register handlers with `paddle.HandleWebhook`. Each handler gets the typed event, so new event types work as soon as the SDK knows them.
+
+```go
+router, err := paddle.NewWebhookRouter(paddle.NewWebhookVerifier(os.Getenv("WEBHOOK_SECRET_KEY")))
+if err != nil {
+    panic(err)
+}
+
+paddle.HandleWebhook(router, func(ctx context.Context, event *paddlenotification.SubscriptionCreated) error {
+    // Check you haven't processed event.EventID already, then handle or queue the event
+    return nil
+})
+paddle.HandleWebhook(router, func(ctx context.Context, event *paddlenotification.TransactionCompleted) error {
+    return nil
+})
+```
+
+- Registering the same event type twice, or a nil handler, panics at startup, as `http.ServeMux` does. Handlers can be registered while the router is serving.
+- Events with no handler are acknowledged and dropped. To receive them, including event types this SDK version doesn't know (as `*paddlenotification.GenericNotificationEvent`), pass `paddle.WebhookRouterWithFallback`.
+- `ServeHTTP` reads up to 2 MB and responds with 200 when the event is handled or has no handler, 401 for an invalid signature, 400 for a body it can't decode, 413 for a body that's too large, and 500 when the handler returns an error. Paddle retries failed deliveries.
+
+#### Mounting in an existing server
+
+The router is an `http.Handler`, so mount it at the path you set for your notification destination.
+
+```go
+mux := http.NewServeMux()
+mux.Handle("POST /webhooks/paddle", router)
+```
+
+Other routers take an `http.Handler` too:
+
+- chi: `r.Method(http.MethodPost, "/webhooks/paddle", router)`
+- Gin: `r.POST("/webhooks/paddle", gin.WrapH(router))`
+- Echo: `e.POST("/webhooks/paddle", echo.WrapHandler(router))`
+- Fiber: `app.Post("/webhooks/paddle", adaptor.HTTPHandler(router))`, with `github.com/gofiber/fiber/v2/middleware/adaptor`
+
+Mount the router before any middleware that reads or rewrites the body, such as body decoding or gzip handling. The signature covers the exact bytes Paddle sent.
+
+#### Serverless functions and queues
+
+When you have the body outside an HTTP server, call `Dispatch` with the `Paddle-Signature` header value and the raw body. It returns an error wrapping `paddle.ErrWebhookSignatureInvalid` or `paddle.ErrWebhookDecode`, or a `*paddle.WebhookHandlerError` when your handler fails.
+
+For example, in an AWS Lambda function behind API Gateway or a function URL:
+
+```go
+func handle(ctx context.Context, req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPResponse, error) {
+    body := []byte(req.Body)
+    if req.IsBase64Encoded {
+        decoded, err := base64.StdEncoding.DecodeString(req.Body)
+        if err != nil {
+            return events.APIGatewayV2HTTPResponse{StatusCode: http.StatusBadRequest}, nil
+        }
+        body = decoded
+    }
+
+    // HTTP APIs and function URLs lowercase header names
+    err := router.Dispatch(ctx, req.Headers["paddle-signature"], body)
+    switch {
+    case errors.Is(err, paddle.ErrWebhookSignatureInvalid):
+        return events.APIGatewayV2HTTPResponse{StatusCode: http.StatusUnauthorized}, nil
+    case errors.Is(err, paddle.ErrWebhookDecode):
+        return events.APIGatewayV2HTTPResponse{StatusCode: http.StatusBadRequest}, nil
+    case err != nil:
+        return events.APIGatewayV2HTTPResponse{StatusCode: http.StatusInternalServerError}, nil
+    }
+
+    return events.APIGatewayV2HTTPResponse{StatusCode: http.StatusOK}, nil
+}
+```
+
+If you queue webhooks to process later, store the header value and the raw body together, and call `Dispatch` from the consumer. Set the verifier's timestamp tolerance to cover how long events wait in the queue, or verify with `WebhookVerifier.VerifySignature` before you queue and call `paddlenotification.Unmarshal` in the consumer.
+
+#### A minimal server
+
+```go
+package main
+
+import (
+    "context"
+    "log"
+    "net/http"
+    "os"
+
+    paddle "github.com/PaddleHQ/paddle-go-sdk/v6"
+    "github.com/PaddleHQ/paddle-go-sdk/v6/pkg/paddlenotification"
+)
+
+func main() {
+    router, err := paddle.NewWebhookRouter(paddle.NewWebhookVerifier(os.Getenv("WEBHOOK_SECRET_KEY")))
+    if err != nil {
+        log.Fatal(err)
+    }
+
+    paddle.HandleWebhook(router, func(ctx context.Context, event *paddlenotification.SubscriptionCreated) error {
+        log.Printf("subscription %s created", event.Data.ID)
+        return nil
+    })
+
+    mux := http.NewServeMux()
+    mux.Handle("POST /webhooks/paddle", router)
+
+    log.Fatal(http.ListenAndServe(":8080", mux))
+}
+```
+
 ### Testable examples
 
 The SDK uses [testable examples](https://go.dev/blog/examples) in Go, which are compiled and executed as part of testing the package.
@@ -200,6 +308,7 @@ These testable examples use a mock server that returns predefined responses. Thi
 - [Simulations](./example_simulations_test.go)
 - [Webhook Unmarshalling](./example_webhook_unmarshal_test.go)
 - [Webhook Verification](./example_webhook_verifier_test.go)
+- [Webhook Router](./example_webhook_router_test.go)
 - [429 Error Retry Handling](./example_retry_after_test.go)
 
 These are not intended to be comprehensive for each and every operation. Instead, they cover the general flow of operations for entities as well as some useful examples. 
