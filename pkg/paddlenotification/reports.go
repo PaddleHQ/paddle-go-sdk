@@ -41,11 +41,12 @@ const (
 	ReportTypeProductsPrices       ReportType = "products_prices"
 	ReportTypeDiscounts            ReportType = "discounts"
 	// Deprecated: Use payout_reconciliation reports instead.
-	ReportTypeBalance              ReportType = "balance"
-	ReportTypePayoutReconciliation ReportType = "payout_reconciliation"
-	ReportTypeCheckouts            ReportType = "checkouts"
-	ReportTypeSubscriptions        ReportType = "subscriptions"
-	ReportTypePaymentAttempts      ReportType = "payment_attempts"
+	ReportTypeBalance                  ReportType = "balance"
+	ReportTypePayoutReconciliation     ReportType = "payout_reconciliation"
+	ReportTypeCheckouts                ReportType = "checkouts"
+	ReportTypeSubscriptions            ReportType = "subscriptions"
+	ReportTypePaymentAttempts          ReportType = "payment_attempts"
+	ReportTypeCancellationFlowSessions ReportType = "cancellation_flow_sessions"
 )
 
 // ReportFiltersName: Field name to filter by..
@@ -78,6 +79,9 @@ const (
 	ReportFiltersNameIsNpaIncluded                     ReportFiltersName = "is_npa_included"
 	ReportFiltersNameIsCustomerPresent                 ReportFiltersName = "is_customer_present"
 	ReportFiltersNameIsSuccessful                      ReportFiltersName = "is_successful"
+	ReportFiltersNameCancellationFlowSessionCreatedAt  ReportFiltersName = "cancellation_flow_session_created_at"
+	ReportFiltersNameCancellationFlowID                ReportFiltersName = "cancellation_flow_id"
+	ReportFiltersNameCancellationFlowSessionResolution ReportFiltersName = "cancellation_flow_session_resolution"
 )
 
 // FilterOperator: Operator to use when filtering. Valid when filtering by `updated_at`, `null` otherwise..

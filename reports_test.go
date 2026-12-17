@@ -162,3 +162,112 @@ func TestReportCreatedWebhookUnmarshal(t *testing.T) {
 	assert.Equal(t, paddlenotification.ReportFiltersNameIsSuccessful, ev.Data.Filters[2].Name)
 	assert.Equal(t, true, ev.Data.Filters[2].Value)
 }
+
+const cancellationFlowSessionsReportJSON = `{
+	"id": "rep_01kbx9a3c4m2n8p7q6r5s4t3v2",
+	"status": "ready",
+	"rows": 42,
+	"expires_at": "2026-12-31T00:00:00Z",
+	"created_at": "2026-12-01T10:00:00Z",
+	"updated_at": "2026-12-01T10:05:00Z",
+	"type": "cancellation_flow_sessions",
+	"filters": [
+		{"name": "cancellation_flow_session_created_at", "operator": "gte", "value": "2026-11-01T00:00:00Z"},
+		{"name": "cancellation_flow_session_created_at", "operator": "lt", "value": "2026-12-01T00:00:00Z"},
+		{"name": "cancellation_flow_id", "operator": null, "value": ["cfl_01jcdd6m9b2nmp4h4ezzv6x1y8"]},
+		{"name": "cancellation_flow_session_resolution", "operator": null, "value": ["salvaged", "failed_to_salvage", "abandoned"]}
+	]
+}`
+
+func TestCreateCancellationFlowSessionsReport(t *testing.T) {
+	var body []byte
+	client := newReportsTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, http.MethodPost, r.Method)
+		assert.Equal(t, "/reports", r.URL.Path)
+
+		var err error
+		body, err = io.ReadAll(r.Body)
+		assert.NoError(t, err)
+
+		_, _ = w.Write([]byte(`{"data": ` + cancellationFlowSessionsReportJSON + `}`))
+	})
+
+	res, err := client.CreateReport(context.Background(), paddle.NewCreateReportRequestCancellationFlowSessionsReport(&paddle.CancellationFlowSessionsReport{
+		Type: paddle.CancellationFlowSessionsReportTypeCancellationFlowSessions,
+		Filters: []paddle.CancellationFlowSessionsReportFilters{
+			{
+				Name:     paddle.CancellationFlowSessionsReportFilterNameCancellationFlowSessionCreatedAt,
+				Operator: paddle.PtrTo(paddle.FilterOperatorGte),
+				Value:    "2026-11-01T00:00:00Z",
+			},
+			{
+				Name:     paddle.CancellationFlowSessionsReportFilterNameCancellationFlowSessionCreatedAt,
+				Operator: paddle.PtrTo(paddle.FilterOperatorLt),
+				Value:    "2026-12-01T00:00:00Z",
+			},
+			{
+				Name:  paddle.CancellationFlowSessionsReportFilterNameCancellationFlowID,
+				Value: []string{"cfl_01jcdd6m9b2nmp4h4ezzv6x1y8"},
+			},
+			{
+				Name: paddle.CancellationFlowSessionsReportFilterNameCancellationFlowSessionResolution,
+				Value: []paddle.CancellationFlowSessionResolutionFilter{
+					paddle.CancellationFlowSessionResolutionFilterSalvaged,
+					paddle.CancellationFlowSessionResolutionFilterFailedToSalvage,
+					paddle.CancellationFlowSessionResolutionFilterAbandoned,
+				},
+			},
+		},
+	}))
+	require.NoError(t, err)
+
+	assert.JSONEq(t, `{
+		"type": "cancellation_flow_sessions",
+		"filters": [
+			{"name": "cancellation_flow_session_created_at", "operator": "gte", "value": "2026-11-01T00:00:00Z"},
+			{"name": "cancellation_flow_session_created_at", "operator": "lt", "value": "2026-12-01T00:00:00Z"},
+			{"name": "cancellation_flow_id", "value": ["cfl_01jcdd6m9b2nmp4h4ezzv6x1y8"]},
+			{"name": "cancellation_flow_session_resolution", "value": ["salvaged", "failed_to_salvage", "abandoned"]}
+		]
+	}`, string(body))
+
+	assert.Equal(t, paddle.ReportTypeCancellationFlowSessions, res.Type)
+	require.Len(t, res.Filters, 4)
+	assert.Equal(t, paddle.ReportFiltersNameCancellationFlowID, res.Filters[2].Name)
+	assert.Equal(t, paddle.ReportFiltersNameCancellationFlowSessionResolution, res.Filters[3].Name)
+	// Filter values decode untyped, as for every report type.
+	assert.Equal(t, []any{"salvaged", "failed_to_salvage", "abandoned"}, res.Filters[3].Value)
+}
+
+func TestCreateCancellationFlowSessionsReportTypeOnly(t *testing.T) {
+	var body []byte
+	client := newReportsTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		body, _ = io.ReadAll(r.Body)
+		_, _ = w.Write([]byte(`{"data": ` + cancellationFlowSessionsReportJSON + `}`))
+	})
+
+	_, err := client.CreateReport(context.Background(), paddle.NewCreateReportRequestCancellationFlowSessionsReport(&paddle.CancellationFlowSessionsReport{
+		Type: paddle.CancellationFlowSessionsReportTypeCancellationFlowSessions,
+	}))
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"type": "cancellation_flow_sessions"}`, string(body))
+}
+
+func TestCancellationFlowSessionsReportCreatedWebhook(t *testing.T) {
+	payload := []byte(`{
+		"event_id": "evt_01kbx9a3c4m2n8p7q6r5s4t3v3",
+		"event_type": "report.created",
+		"occurred_at": "2026-12-01T10:00:00.000000Z",
+		"notification_id": "ntf_01kbx9a3c4m2n8p7q6r5s4t3v4",
+		"data": ` + cancellationFlowSessionsReportJSON + `
+	}`)
+
+	var ev paddlenotification.ReportCreated
+	require.NoError(t, json.Unmarshal(payload, &ev))
+
+	assert.Equal(t, paddlenotification.ReportTypeCancellationFlowSessions, ev.Data.Type)
+	require.Len(t, ev.Data.Filters, 4)
+	assert.Equal(t, paddlenotification.ReportFiltersNameCancellationFlowSessionCreatedAt, ev.Data.Filters[0].Name)
+	assert.Equal(t, paddlenotification.ReportFiltersNameCancellationFlowID, ev.Data.Filters[2].Name)
+	assert.Equal(t, paddlenotification.ReportFiltersNameCancellationFlowSessionResolution, ev.Data.Filters[3].Name)
+}

@@ -79,17 +79,18 @@ func (v *ReportStatus) UnmarshalText(b []byte) error {
 type ReportType string
 
 const (
-	ReportTypeAdjustments          ReportType = "adjustments"
-	ReportTypeAdjustmentLineItems  ReportType = "adjustment_line_items"
-	ReportTypeTransactions         ReportType = "transactions"
-	ReportTypeTransactionLineItems ReportType = "transaction_line_items"
-	ReportTypeProductsPrices       ReportType = "products_prices"
-	ReportTypeDiscounts            ReportType = "discounts"
-	ReportTypeBalance              ReportType = "balance"
-	ReportTypePayoutReconciliation ReportType = "payout_reconciliation"
-	ReportTypeCheckouts            ReportType = "checkouts"
-	ReportTypeSubscriptions        ReportType = "subscriptions"
-	ReportTypePaymentAttempts      ReportType = "payment_attempts"
+	ReportTypeAdjustments              ReportType = "adjustments"
+	ReportTypeAdjustmentLineItems      ReportType = "adjustment_line_items"
+	ReportTypeTransactions             ReportType = "transactions"
+	ReportTypeTransactionLineItems     ReportType = "transaction_line_items"
+	ReportTypeProductsPrices           ReportType = "products_prices"
+	ReportTypeDiscounts                ReportType = "discounts"
+	ReportTypeBalance                  ReportType = "balance"
+	ReportTypePayoutReconciliation     ReportType = "payout_reconciliation"
+	ReportTypeCheckouts                ReportType = "checkouts"
+	ReportTypeSubscriptions            ReportType = "subscriptions"
+	ReportTypePaymentAttempts          ReportType = "payment_attempts"
+	ReportTypeCancellationFlowSessions ReportType = "cancellation_flow_sessions"
 )
 
 // MarshalText encodes ReportType as its wire value, for use in query parameters.
@@ -133,6 +134,9 @@ const (
 	ReportFiltersNameIsNpaIncluded                     ReportFiltersName = "is_npa_included"
 	ReportFiltersNameIsCustomerPresent                 ReportFiltersName = "is_customer_present"
 	ReportFiltersNameIsSuccessful                      ReportFiltersName = "is_successful"
+	ReportFiltersNameCancellationFlowSessionCreatedAt  ReportFiltersName = "cancellation_flow_session_created_at"
+	ReportFiltersNameCancellationFlowID                ReportFiltersName = "cancellation_flow_id"
+	ReportFiltersNameCancellationFlowSessionResolution ReportFiltersName = "cancellation_flow_session_resolution"
 )
 
 // MarshalText encodes ReportFiltersName as its wire value, for use in query parameters.
@@ -696,6 +700,80 @@ type PaymentAttemptsReport struct {
 	Filters []PaymentAttemptsReportFilters `json:"filters,omitempty"`
 }
 
+// CancellationFlowSessionsReportType: Type of report.
+type CancellationFlowSessionsReportType string
+
+const CancellationFlowSessionsReportTypeCancellationFlowSessions CancellationFlowSessionsReportType = "cancellation_flow_sessions"
+
+// MarshalText encodes CancellationFlowSessionsReportType as its wire value, for use in query parameters.
+func (v CancellationFlowSessionsReportType) MarshalText() ([]byte, error) {
+	return []byte(v), nil
+}
+
+// UnmarshalText decodes CancellationFlowSessionsReportType from its wire value.
+func (v *CancellationFlowSessionsReportType) UnmarshalText(b []byte) error {
+	*v = CancellationFlowSessionsReportType(b)
+	return nil
+}
+
+// CancellationFlowSessionsReportFilterName: Field name to filter by.
+type CancellationFlowSessionsReportFilterName string
+
+const (
+	CancellationFlowSessionsReportFilterNameCancellationFlowSessionCreatedAt  CancellationFlowSessionsReportFilterName = "cancellation_flow_session_created_at"
+	CancellationFlowSessionsReportFilterNameCancellationFlowID                CancellationFlowSessionsReportFilterName = "cancellation_flow_id"
+	CancellationFlowSessionsReportFilterNameCancellationFlowSessionResolution CancellationFlowSessionsReportFilterName = "cancellation_flow_session_resolution"
+)
+
+// MarshalText encodes CancellationFlowSessionsReportFilterName as its wire value, for use in query parameters.
+func (v CancellationFlowSessionsReportFilterName) MarshalText() ([]byte, error) {
+	return []byte(v), nil
+}
+
+// UnmarshalText decodes CancellationFlowSessionsReportFilterName from its wire value.
+func (v *CancellationFlowSessionsReportFilterName) UnmarshalText(b []byte) error {
+	*v = CancellationFlowSessionsReportFilterName(b)
+	return nil
+}
+
+// CancellationFlowSessionResolutionFilter: Cancellation flow session resolution to filter by.
+type CancellationFlowSessionResolutionFilter string
+
+const (
+	CancellationFlowSessionResolutionFilterSalvaged        CancellationFlowSessionResolutionFilter = "salvaged"
+	CancellationFlowSessionResolutionFilterFailedToSalvage CancellationFlowSessionResolutionFilter = "failed_to_salvage"
+	CancellationFlowSessionResolutionFilterAbandoned       CancellationFlowSessionResolutionFilter = "abandoned"
+)
+
+// MarshalText encodes CancellationFlowSessionResolutionFilter as its wire value, for use in query parameters.
+func (v CancellationFlowSessionResolutionFilter) MarshalText() ([]byte, error) {
+	return []byte(v), nil
+}
+
+// UnmarshalText decodes CancellationFlowSessionResolutionFilter from its wire value.
+func (v *CancellationFlowSessionResolutionFilter) UnmarshalText(b []byte) error {
+	*v = CancellationFlowSessionResolutionFilter(b)
+	return nil
+}
+
+// CancellationFlowSessionsReportFilters: Filter criteria for this report. If no `gte` filter for `cancellation_flow_session_created_at` is passed, reports are filtered to include cancellation flow sessions created in the last month. This means `cancellation_flow_session_created_at` is greater than or equal to (`gte`) the same date and time one calendar month before the report was generated, so the window is between 28 and 31 days depending on the month. To filter by a specific date range, pass two `cancellation_flow_session_created_at` filters with `gte` and `lt` operators.
+type CancellationFlowSessionsReportFilters struct {
+	// Name: Field name to filter by.
+	Name CancellationFlowSessionsReportFilterName `json:"name,omitempty"`
+	// Operator: Operator to use when filtering. Valid when filtering by `cancellation_flow_session_created_at` (must be `gte` or `lt`), `null` otherwise.
+	Operator *FilterOperator `json:"operator,omitempty"`
+	// Value: Value to filter by. Check the allowed values descriptions for the `name` field to see valid values for a field.
+	Value any `json:"value,omitempty"`
+}
+
+// CancellationFlowSessionsReport: Entity when working with a cancellation flow sessions report.
+type CancellationFlowSessionsReport struct {
+	// Type: Type of report to create.
+	Type CancellationFlowSessionsReportType `json:"type,omitempty"`
+	// Filters: Filter criteria for this report. If no `gte` filter for `cancellation_flow_session_created_at` is passed, reports are filtered to include cancellation flow sessions created in the last month. This means `cancellation_flow_session_created_at` is greater than or equal to (`gte`) the same date and time one calendar month before the report was generated, so the window is between 28 and 31 days depending on the month. To filter by a specific date range, pass two `cancellation_flow_session_created_at` filters with `gte` and `lt` operators.
+	Filters []CancellationFlowSessionsReportFilters `json:"filters,omitempty"`
+}
+
 type ReportCSV struct {
 	// URL: URL of the requested resource.
 	URL string `json:"url,omitempty"`
@@ -793,6 +871,12 @@ func NewCreateReportRequestPaymentAttemptsReport(r *PaymentAttemptsReport) *Crea
 	return &CreateReportRequest{PaymentAttemptsReport: r}
 }
 
+// NewCreateReportRequestCancellationFlowSessionsReport takes a CancellationFlowSessionsReport type
+// and creates a CreateReportRequest for use in a request.
+func NewCreateReportRequestCancellationFlowSessionsReport(r *CancellationFlowSessionsReport) *CreateReportRequest {
+	return &CreateReportRequest{CancellationFlowSessionsReport: r}
+}
+
 // CreateReportRequest represents a union request type of the following types:
 //   - `AdjustmentsReports`
 //   - `TransactionsReports`
@@ -803,6 +887,7 @@ func NewCreateReportRequestPaymentAttemptsReport(r *PaymentAttemptsReport) *Crea
 //   - `CheckoutsReport`
 //   - `SubscriptionsReport`
 //   - `PaymentAttemptsReport`
+//   - `CancellationFlowSessionsReport`
 //
 // The following constructor functions can be used to create a new instance of this type.
 //   - `NewCreateReportRequestAdjustmentsReports()`
@@ -814,6 +899,7 @@ func NewCreateReportRequestPaymentAttemptsReport(r *PaymentAttemptsReport) *Crea
 //   - `NewCreateReportRequestCheckoutsReport()`
 //   - `NewCreateReportRequestSubscriptionsReport()`
 //   - `NewCreateReportRequestPaymentAttemptsReport()`
+//   - `NewCreateReportRequestCancellationFlowSessionsReport()`
 //
 // Only one of the values can be set at a time, the first non-nil value will be used in the request.
 type CreateReportRequest struct {
@@ -826,6 +912,7 @@ type CreateReportRequest struct {
 	*CheckoutsReport
 	*SubscriptionsReport
 	*PaymentAttemptsReport
+	*CancellationFlowSessionsReport
 }
 
 // CreateReport performs the POST operation on a Reports resource.
@@ -873,6 +960,10 @@ func (u CreateReportRequest) MarshalJSON() ([]byte, error) {
 
 	if u.PaymentAttemptsReport != nil {
 		return json.Marshal(u.PaymentAttemptsReport)
+	}
+
+	if u.CancellationFlowSessionsReport != nil {
+		return json.Marshal(u.CancellationFlowSessionsReport)
 	}
 
 	return nil, nil
