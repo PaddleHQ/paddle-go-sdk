@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	paddle "github.com/PaddleHQ/paddle-go-sdk/v6"
+
 	"github.com/stretchr/testify/require"
 )
 
@@ -71,6 +72,28 @@ func TestQueryFilters(t *testing.T) {
 				return err
 			},
 			want: "billing_cycle.frequency=3&billing_cycle.interval=month",
+		},
+		{
+			name: "api keys order by",
+			call: func(ctx context.Context, c *paddle.SDK) error {
+				_, err := c.ListAPIKeys(ctx, &paddle.ListAPIKeysRequest{
+					OrderBy: paddle.PtrTo(paddle.OrderByIDDesc),
+				})
+				return err
+			},
+			want: "order_by=id%5BDESC%5D",
+		},
+		{
+			name: "api key rotations id, order by",
+			call: func(ctx context.Context, c *paddle.SDK) error {
+				_, err := c.ListAPIKeyRotations(ctx, &paddle.ListAPIKeyRotationsRequest{
+					APIKeyID: "apikey_01jkdpbhazdpn3wpcya45as9tg",
+					ID:       []string{"apkrot_1", "apkrot_2"},
+					OrderBy:  paddle.PtrTo(paddle.OrderByIDDesc),
+				})
+				return err
+			},
+			want: "id=apkrot_1%2Capkrot_2&order_by=id%5BDESC%5D",
 		},
 	}
 
