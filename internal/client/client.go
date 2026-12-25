@@ -166,11 +166,14 @@ func attachRequestBody(req *http.Request, method string, src any) error {
 		return nil
 	}
 
+	// Sending the request drains body, so GetBody reads from the encoded bytes.
+	payload := body.Bytes()
+
 	req.Body = io.NopCloser(body)
 	req.Header.Set("Content-Type", "application/json")
 
 	req.GetBody = func() (io.ReadCloser, error) {
-		return io.NopCloser(body), nil
+		return io.NopCloser(bytes.NewReader(payload)), nil
 	}
 
 	return nil
