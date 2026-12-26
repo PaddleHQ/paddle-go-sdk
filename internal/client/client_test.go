@@ -3,6 +3,7 @@ package client_test
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -109,6 +110,38 @@ func TestClient(t *testing.T) {
 	}
 }
 
+func TestClientResendsBody(t *testing.T) {
+	var bodies []string
+
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, err := io.ReadAll(r.Body)
+		assert.NoError(t, err)
+
+		bodies = append(bodies, string(body))
+
+		// Redirect twice, so that the body has to be sent three times.
+		if len(bodies) < 3 {
+			http.Redirect(w, r, r.URL.Path, http.StatusTemporaryRedirect)
+			return
+		}
+
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer s.Close()
+
+	parsedURL, err := url.Parse(s.URL)
+	require.NoError(t, err)
+
+	c, err := client.New(http.DefaultClient, "my-example-api-key-here", parsedURL)
+	require.NoError(t, err)
+
+	err = c.Do(context.Background(), http.MethodPost, "/test/{id}", &ReqBody{ID: "123", Name: "test"}, nil)
+	require.NoError(t, err)
+
+	expected := `{"name":"test"}` + "\n"
+	assert.Equal(t, []string{expected, expected, expected}, bodies)
+}
+
 type Req struct {
 	ID       string  `in:"query=id"`
 	Optional *string `in:"query=optional;omitempty"`
@@ -116,6 +149,11 @@ type Req struct {
 
 type ReqPath struct {
 	ID string `in:"path=id"`
+}
+
+type ReqBody struct {
+	ID   string `in:"path=id" json:"-"`
+	Name string `json:"name"`
 }
 
 type Res struct {
